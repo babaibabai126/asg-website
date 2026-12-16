@@ -14,23 +14,72 @@
 <body data-page="home">
 <div data-header></div>
 
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-grid"></div>
-  <div class="wrap hero-inner">
-    <span class="eyebrow">Importer &amp; Dealer · Kolkata</span>
-    <h1>Survey instruments, GPS<br>and accessories <span class="hl">you can rely on</span></h1>
-    <p class="hero-sub">Auto levels, theodolites, prisms, poles, tripods, laser distance meters and more — sourced from leading brands, backed by in-house servicing and calibration.</p>
-    <div class="hero-cta">
-      <a class="btn btn--amber btn--lg" href="quote.html">Request a Quote <span data-cart-count style="display:none"></span></a>
-      <a class="btn btn--outline-dark btn--lg" href="tel:+918910888750">Call 89108 88750</a>
+<!-- Hero carousel banner -->
+<section class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="Highlights">
+  <div class="carousel-track" id="carouselTrack">
+
+    <div class="slide is-active" data-slide="0">
+      <div class="slide-bg"><img src="assets/banners/banner-1.jpg" alt="Surveyor using an automatic level on a construction site" loading="eager"></div>
+      <div class="slide-overlay"></div>
+      <div class="slide-inner">
+        <span class="eyebrow">Levels &amp; Theodolites · Auto Levels</span>
+        <h1>Precision levelling,<br><span class="hl">on every site</span></h1>
+        <p class="slide-sub">Auto levels, theodolites and total stations — sourced from Sokkia, Bosch and Leica, and calibrated in-house for dependable readings.</p>
+        <div class="slide-cta">
+          <a class="btn btn--amber btn--lg" href="quote.html">Request a Quote</a>
+          <a class="btn btn--outline-dark btn--lg" href="products.html?cat=levels-theodolites">View levels</a>
+        </div>
+      </div>
     </div>
-    <div class="hero-stats">
-      <div class="hero-stat"><div class="n">60<span class="plus">+</span></div><div class="l">Products in catalogue</div></div>
-      <div class="hero-stat"><div class="n">11</div><div class="l">Instrument categories</div></div>
-      <div class="hero-stat"><div class="n">8<span class="plus">+</span></div><div class="l">Brands dealt in</div></div>
-      <div class="hero-stat"><div class="n">2</div><div class="l">Calibration partners</div></div>
+
+    <div class="slide" data-slide="1">
+      <div class="slide-bg"><img src="assets/banners/banner-2.jpg" alt="Land surveyor operating a total station theodolite" loading="lazy"></div>
+      <div class="slide-overlay"></div>
+      <div class="slide-inner">
+        <span class="eyebrow">Servicing &amp; Calibration</span>
+        <h1>Keep your total station<br><span class="hl">dead accurate</span></h1>
+        <p class="slide-sub">Autolevel, theodolite and total-station servicing and calibration — compensator checks, axis correction and quick turnaround, right here in Kolkata.</p>
+        <div class="slide-cta">
+          <a class="btn btn--amber btn--lg" href="contact.html">Book a service</a>
+          <a class="btn btn--outline-dark btn--lg" href="tel:+918910888750">Call 89108 88750</a>
+        </div>
+      </div>
     </div>
+
+    <div class="slide" data-slide="2">
+      <div class="slide-bg"><img src="assets/banners/banner-3.jpg" alt="Surveyor holding a GPS GNSS rover pole in the field" loading="lazy"></div>
+      <div class="slide-overlay"></div>
+      <div class="slide-inner">
+        <span class="eyebrow">GPS &amp; Accessories</span>
+        <h1>Field-ready positioning,<br><span class="hl">poles &amp; prisms</span></h1>
+        <p class="slide-sub">GPS handhelds, GNSS rovers, poles, bipods, prisms, tripods and levelling staffs — everything a survey crew needs, in stock.</p>
+        <div class="slide-cta">
+          <a class="btn btn--amber btn--lg" href="products.html">Browse products</a>
+          <a class="btn btn--outline-dark btn--lg" href="quote.html">Request a Quote</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="carousel-arrow carousel-arrow--prev" id="cPrev" aria-label="Previous slide" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+  </button>
+  <button class="carousel-arrow carousel-arrow--next" id="cNext" aria-label="Next slide" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg>
+  </button>
+
+  <div class="carousel-dots" id="cDots" role="tablist" aria-label="Choose slide"></div>
+  <div class="carousel-progress" id="cProgress"></div>
+</section>
+
+<!-- Stats band (static, below carousel) -->
+<section class="hero-stats-band">
+  <div class="wrap">
+    <div class="hero-stat"><div class="n">60<span class="plus">+</span></div><div class="l">Products in catalogue</div></div>
+    <div class="hero-stat"><div class="n">11</div><div class="l">Instrument categories</div></div>
+    <div class="hero-stat"><div class="n">8<span class="plus">+</span></div><div class="l">Brands dealt in</div></div>
+    <div class="hero-stat"><div class="n">2</div><div class="l">Calibration partners</div></div>
   </div>
 </section>
 
@@ -167,6 +216,7 @@
 <script src="js/config.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/site.js"></script>
+<script src="js/carousel.js"></script>
 <script src="js/home.js"></script>
 </body>
 </html>

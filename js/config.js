@@ -1,14 +1,16 @@
 /* =====================================================================
    A S Geosolutions — site configuration
    ---------------------------------------------------------------------
-   1) Paste your Supabase project URL and anon public key below.
-      (Dashboard > Project Settings > API. The "anon public" key is safe
-       to ship in a static site — data is protected by Row Level Security.)
-   2) Run supabase/schema.sql in the Supabase SQL editor.
-   3) Create your admin user under Authentication > Users.
+   Project URL is pre-filled from your Supabase project reference.
+   The ONLY thing left to paste is your "anon public" key below
+   (Dashboard > Project Settings > API > "anon public"). That key is
+   safe to ship in a static site — data is protected by Row Level
+   Security. Do NOT put your database password / service-role key here.
+   Then run supabase/schema.sql in the Supabase SQL editor and create
+   your admin user under Authentication > Users.
    ===================================================================== */
 window.ASG_CONFIG = {
-  supabaseUrl: "https://YOUR-PROJECT-ref.supabase.co",
+  supabaseUrl: "https://xhnvybmvlbvfggljvixx.supabase.co",
   supabaseAnonKey: "YOUR-SUPABASE-ANON-PUBLIC-KEY",
   storageBucket: "products",
 
