@@ -88,7 +88,8 @@
         btn.disabled = false; btn.textContent = "Send request";
         if (r.error) { msg("quoteMsg", "Could not send: " + r.error.message); return; }
         A.clearCart();
-        A.el("quoteForm").style.display = "none";
+        var qf = A.el("quoteForm"); if (qf) qf.style.display = "none";
+        var qs = A.el("quoteSection"); if (qs) qs.style.display = "none";
         var sv = A.el("successView"); if (sv) sv.style.display = "";
       });
     });

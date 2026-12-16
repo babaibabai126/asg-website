@@ -1,47 +1,61 @@
 /* =====================================================================
-   A S Geosolutions — admin panel SPA
-   Auth-gated with Supabase Auth. Views: dashboard, products, product
-   edit (add/update + image upload), quote requests, contact messages.
+   A S Geosolutions — admin panel SPA (v2 design system)
+   Auth-gated with Supabase Auth. Views: dashboard, products (CRUD with
+   image upload/delete + primary selection), quote enquiries, messages.
    ===================================================================== */
 (function () {
-  var A = window.ASG;
-  var CFG = window.ASG_CONFIG;
-  var BUCKET = CFG.storageBucket;
+  var A = window.ASG, CFG = window.ASG_CONFIG, BUCKET = CFG.storageBucket;
 
-  var ICONS = {
-    dash: "M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z",
+  // ---- icon path library (currentColor strokes) ----
+  var P = {
+    dash: "M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z",
     products: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10",
     quotes: "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6",
-    messages: "M3 5h18v12H8l-5 4z",
+    messages: "M3 5h18v12H8l-5 4zM8 9h8M8 13h5",
     plus: "M12 5v14M5 12h14",
-    back: "M15 5l-7 7 7 7",
-    check: "M5 12l5 5 9-10",
-    phone: "M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z",
-    mail: "M3 6h18v12H3zM3 7l9 7 9-7",
     edit: "M4 20h4L18 10l-4-4L4 16zM14 6l4 4",
-    trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"
+    trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+    eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z M12 9a3 3 0 100 6 3 3 0 000-6z",
+    eyeOff: "M3 3l18 18M10.6 10.6a3 3 0 004.2 4.2M9.9 4.2A10 10 0 0112 4c6 0 10 7 10 7a18 18 0 01-3 3.6M6.1 6.1A18 18 0 002 12s4 7 10 7a10 10 0 003.3-.5",
+    phone: "M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3.1-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.6a2 2 0 01-.4 2.1L8.1 9.9a16 16 0 006 6l1.5-1.2a2 2 0 012.1-.4c.8.3 1.7.5 2.6.6a2 2 0 011.7 2z",
+    mail: "M2 4h20v16H2zM2 6l10 7L22 6",
+    upload: "M12 3v12m0 0l-4-4m4 4l4-4M4 21h16",
+    image: "M3 3h18v18H3zM8.5 8.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM21 15l-5-5L5 21",
+    check: "M5 12l5 5 9-10",
+    reply: "M9 17l-5-5 5-5M4 12h11a5 5 0 015 5v2",
+    search: "M11 11a7 7 0 100-7 7 7 0 000 7zM20 20l-4-4"
   };
-  function svg(d, stroke, w) {
-    stroke = stroke || "#fff"; w = w || 22;
-    return '<svg viewBox="0 0 24 24" width="' + w + '" height="' + w + '" fill="none" stroke="' + stroke +
-      '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"></path></svg>';
+  function svg(d, w) {
+    w = w || 20;
+    return '<svg viewBox="0 0 24 24" width="' + w + '" height="' + w + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"></path></svg>';
   }
   function el(id) { return document.getElementById(id); }
+  function esc(s) { return A.esc(s); }
   function fmtDate(iso) {
     if (!iso) return "";
     var d = new Date(iso), now = new Date();
-    var sameDay = d.toDateString() === now.toDateString();
-    var yest = new Date(now); yest.setDate(now.getDate() - 1);
-    if (sameDay) return "Today, " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    if (d.toDateString() === yest.toDateString()) return "Yesterday";
+    if (d.toDateString() === now.toDateString()) return "Today, " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    var y = new Date(now); y.setDate(now.getDate() - 1);
+    if (d.toDateString() === y.toDateString()) return "Yesterday";
     return d.toLocaleDateString([], { day: "numeric", month: "short" });
   }
   function initials(email) {
     if (!email) return "AS";
-    var base = email.split("@")[0];
-    var parts = base.split(/[._\-]+/).filter(Boolean);
-    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-    return base.slice(0, 2).toUpperCase();
+    var base = email.split("@")[0], parts = base.split(/[._\-]+/).filter(Boolean);
+    return (parts.length >= 2 ? (parts[0][0] + parts[1][0]) : base.slice(0, 2)).toUpperCase();
+  }
+  // derive storage path from a public storage URL (for deletion)
+  function pathFromUrl(url) {
+    if (!url || !CFG.supabaseUrl) return null;
+    var prefix = CFG.supabaseUrl + "/storage/v1/object/public/" + BUCKET + "/";
+    if (url.indexOf(prefix) === 0) return url.slice(prefix.length);
+    return null;
+  }
+  // best-effort delete of one image from storage
+  function removeImage(url) {
+    var path = pathFromUrl(url);
+    if (!path || !window.sbReady()) return;
+    window.sb.storage.from(BUCKET).remove([path]).then(function () { /* ignore */ });
   }
 
   /* ---------- Auth ---------- */
@@ -49,25 +63,25 @@
     if (!window.sbReady()) {
       el("loginView").style.display = "";
       el("appView").style.display = "none";
-      var m = el("loginMsg");
-      m.innerHTML = '<div class="form-msg err">Supabase is not configured yet. Open <b>js/config.js</b> and paste your project URL and anon key, then reload.</div>';
+      el("loginMsg").innerHTML = '<div class="form-msg err">Supabase is not configured yet. Open <b>js/config.js</b> and paste your project URL and anon key, then reload.</div>';
       return false;
     }
     return true;
   }
-
   function showApp(session) {
     var user = session && session.user;
     if (!user) { showLogin(); return; }
     el("loginView").style.display = "none";
     el("appView").style.display = "";
     el("avatar").textContent = initials(user.email);
+    el("userEmail").textContent = user.email;
     // inject nav icons
-    document.querySelectorAll(".admin-side .nav[data-view] .ico, .admin-tabs a[data-view] .ico").forEach(function (s) {
-      var v = s.closest("[data-view]").getAttribute("data-view");
-      s.innerHTML = svg(ICONS[v] || ICONS.dash, "");
+    ["dash","products","quotes","messages"].forEach(function (v) {
+      var btn = document.querySelector('.aside-nav button[data-view="' + v + '"]');
+      if (btn && !btn.querySelector("svg")) btn.insertAdjacentHTML("afterbegin", svg(P[v], 20));
     });
-    var start = location.hash.replace("#", "") || "dash";
+    updateBadges();
+    var start = (location.hash.replace("#", "") || "dash");
     if (["dash", "products", "quotes", "messages"].indexOf(start) === -1) start = "dash";
     setView(start);
   }
@@ -75,10 +89,20 @@
     el("loginView").style.display = "";
     el("appView").style.display = "none";
   }
+  function updateBadges() {
+    if (!window.sbReady()) return;
+    window.sb.from("quote_requests").select("id", { count: "exact", head: true }).eq("status", "New").then(function (r) {
+      var n = r.count || 0; var b = el("badgeQuotes");
+      b.textContent = n; b.style.display = n ? "" : "none";
+    });
+    window.sb.from("contact_messages").select("id", { count: "exact", head: true }).eq("is_read", false).then(function (r) {
+      var n = r.count || 0; var b = el("badgeMsgs");
+      b.textContent = n; b.style.display = n ? "" : "none";
+    });
+  }
 
   function init() {
     if (!ensureConfigured()) return;
-    // wire login
     var lf = el("loginForm");
     lf.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -87,194 +111,175 @@
       var btn = el("loginBtn"); btn.disabled = true; btn.textContent = "Signing in…";
       window.sb.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
         btn.disabled = false; btn.textContent = "Sign in";
-        if (r.error) el("loginMsg").innerHTML = '<div class="form-msg err">' + A.esc(r.error.message) + "</div>";
+        if (r.error) el("loginMsg").innerHTML = '<div class="form-msg err">' + esc(r.error.message) + "</div>";
       });
     });
-    // sign out
-    document.querySelectorAll("[id=signOut], [id=avatar]").forEach(function (n) {
-      n.addEventListener("click", function (e) {
-        e.preventDefault();
-        window.sb.auth.signOut().then(function () { showLogin(); el("loginMsg").innerHTML = ""; });
-      });
+    el("signOut").addEventListener("click", function () {
+      window.sb.auth.signOut().then(function () { showLogin(); el("loginMsg").innerHTML = ""; });
     });
-    // nav clicks
-    document.querySelectorAll("[data-view]").forEach(function (n) {
-      n.addEventListener("click", function (e) {
-        e.preventDefault();
-        setView(n.getAttribute("data-view"));
-      });
+    document.querySelectorAll(".aside-nav button[data-view]").forEach(function (n) {
+      n.addEventListener("click", function () { setView(n.getAttribute("data-view")); closeAside(); });
     });
-    // session
-    window.sb.auth.getSession().then(function (r) {
-      if (r.data && r.data.session) showApp(r.data.session); else showLogin();
+    // mobile aside
+    el("menuToggle").addEventListener("click", function () { openAside(); });
+    el("asideBackdrop").addEventListener("click", closeAside);
+    // modal close handlers
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("[data-pm-close]")) closePModal();
+      if (e.target.closest("[data-em-close]")) closeEModal();
+      var pm = el("pModal"); if (pm && pm.classList.contains("open") && e.target === pm) closePModal();
+      var em = el("eModal"); if (em && em.classList.contains("open") && e.target === em) closeEModal();
     });
-    window.sb.auth.onAuthStateChange(function (_e, session) {
-      if (session) showApp(session); else showLogin();
-    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closePModal(); closeEModal(); } });
+
+    window.sb.auth.getSession().then(function (r) { if (r.data && r.data.session) showApp(r.data.session); else showLogin(); });
+    window.sb.auth.onAuthStateChange(function (_e, session) { if (session) showApp(session); else showLogin(); });
   }
+  function openAside() { el("adminSide").classList.add("open"); el("asideBackdrop").classList.add("open"); }
+  function closeAside() { el("adminSide").classList.remove("open"); el("asideBackdrop").classList.remove("open"); }
 
   /* ---------- Router ---------- */
+  var SUBS = { dash: "Overview of activity", products: "Add, edit and organise your catalogue", quotes: "Enquiries from the quote form", messages: "Messages from the contact form" };
   function setView(name) {
-    var allowed = ["dash", "products", "quotes", "messages", "product-edit"];
-    if (allowed.indexOf(name) === -1) name = "dash";
-    location.hash = name === "product-edit" ? "products" : name;
-    document.querySelectorAll("[data-view]").forEach(function (n) {
-      n.classList.toggle("active", n.getAttribute("data-view") === (name === "product-edit" ? "products" : name));
+    if (["dash", "products", "quotes", "messages"].indexOf(name) === -1) name = "dash";
+    location.hash = name;
+    document.querySelectorAll(".aside-nav button[data-view]").forEach(function (n) {
+      n.classList.toggle("is-active", n.getAttribute("data-view") === name);
     });
-    var titles = { dash: "Dashboard", products: "Products", quotes: "Quote requests", messages: "Messages", "product-edit": "Product" };
-    el("viewTitle").textContent = titles[name];
+    el("viewTitle").textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    el("viewSub").textContent = SUBS[name];
+    var ta = el("topActions"); ta.innerHTML = "";
+    if (name === "products") ta.innerHTML = '<button class="btn btn--blue" id="addProd">' + svg(P.plus, 18) + 'Add product</button>';
+    if (name === "dash") ta.innerHTML = '<a class="btn btn--outline" href="#products" data-view="products">Manage products</a>';
+    var add = el("addProd"); if (add) add.addEventListener("click", function () { openProductModal(null); });
+    ta.querySelectorAll("[data-view]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); setView(a.getAttribute("data-view")); }); });
     var main = el("adminMain");
-    main.innerHTML = '<div class="empty-state">Loading…</div>';
+    main.innerHTML = '<div class="empty">Loading…</div>';
     if (name === "dash") renderDash();
     else if (name === "products") renderProducts();
     else if (name === "quotes") renderQuotes();
     else if (name === "messages") renderMessages();
-    else if (name === "product-edit") renderProductEdit(currentEditId);
   }
 
   /* ---------- Dashboard ---------- */
   function renderDash() {
     var main = el("adminMain");
     main.innerHTML =
-      '<div class="stat-grid" id="stats"></div>' +
-      '<a class="btn btn--blue" id="goAdd" href="#" style="align-self:flex-start">' + svg(ICONS.plus, "#fff", 20) + "Add product</a>" +
-      '<section style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;justify-content:space-between">' +
-      '<h2 style="font-size:18px;font-weight:600">New quote requests</h2>' +
-      '<a href="#quotes" data-view="quotes" style="font-size:14px;font-weight:600;color:var(--blue)">View all</a></div>' +
-      '<div id="recentQuotes" style="display:flex;flex-direction:column;gap:10px"></div></section>';
-    el("goAdd").addEventListener("click", function (e) { e.preventDefault(); currentEditId = null; setView("product-edit"); });
-    el("goAdd").querySelector("svg").outerHTML = svg(ICONS.plus, "#fff", 20);
+      '<div class="dash-stats" id="stats"></div>' +
+      '<div class="data-card"><div style="padding:18px 20px;display:flex;align-items:center;justify-content:space-between">' +
+      '<h2 style="font-size:18px">Recent quote enquiries</h2>' +
+      '<a href="#quotes" data-view="quotes" style="font-size:14px;font-weight:600;color:var(--brand)">View all →</a></div>' +
+      '<div id="recentQuotes"></div></div>';
+    main.querySelectorAll("[data-view]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); setView(a.getAttribute("data-view")); }); });
 
-    // counts
-    var s = { products: 0, live: 0, cats: 0, newQuotes: 0, unread: 0 };
+    var s = { products: 0, live: 0, cats: 0, newQuotes: 0, unread: 0, totalQuotes: 0, totalMsgs: 0 };
     Promise.all([
       window.sb.from("products").select("id,is_visible", { count: "exact" }),
       window.sb.from("categories").select("id", { count: "exact" }),
       window.sb.from("quote_requests").select("id", { count: "exact" }).eq("status", "New"),
-      window.sb.from("contact_messages").select("id", { count: "exact" }).eq("is_read", false)
+      window.sb.from("contact_messages").select("id", { count: "exact" }).eq("is_read", false),
+      window.sb.from("quote_requests").select("id", { count: "exact", head: true }),
+      window.sb.from("contact_messages").select("id", { count: "exact", head: true })
     ]).then(function (rs) {
       var prods = rs[0];
-      s.products = prods.count || 0;
-      s.live = (prods.data || []).filter(function (p) { return p.is_visible; }).length;
-      s.cats = rs[1].count || 0;
-      s.newQuotes = rs[2].count || 0;
-      s.unread = rs[3].count || 0;
-      var stats = [
-        { lbl: "New quote requests", v: s.newQuotes, note: "Needs reply", color: "#9A4A00", href: "quotes" },
-        { lbl: "Unread messages", v: s.unread, note: "From contact form", color: "#4A5F6E", href: "messages" },
-        { lbl: "Products", v: s.products, note: s.live + " live on site", color: "#4A5F6E", href: "products" },
-        { lbl: "Categories", v: s.cats, note: "Live on site", color: "#0A6B3A", href: "products" }
+      s.products = prods.count || 0; s.live = (prods.data || []).filter(function (p) { return p.is_visible; }).length;
+      s.cats = rs[1].count || 0; s.newQuotes = rs[2].count || 0; s.unread = rs[3].count || 0;
+      s.totalQuotes = rs[4].count || 0; s.totalMsgs = rs[5].count || 0;
+      var cards = [
+        { lbl: "New quote enquiries", v: s.newQuotes, ico: "ico--amber", path: P.quotes, view: "quotes", trend: s.totalQuotes + " total" },
+        { lbl: "Unread messages", v: s.unread, ico: "ico--blue", path: P.messages, view: "messages", trend: s.totalMsgs + " total" },
+        { lbl: "Products", v: s.products, ico: "ico--teal", path: P.products, view: "products", trend: s.live + " live on site" },
+        { lbl: "Categories", v: s.cats, ico: "ico--ink", path: P.dash, view: "products", trend: "Live on site" }
       ];
-      el("stats").innerHTML = stats.map(function (x) {
-        return '<a class="stat-card" href="#" data-view="' + x.href + '"><span class="lbl">' + A.esc(x.lbl) + "</span>" +
-          '<span class="v">' + x.v + "</span>" +
-          '<span class="note" style="color:' + x.color + '">' + A.esc(x.note) + "</span></a>";
+      el("stats").innerHTML = cards.map(function (c) {
+        return '<button class="dstat" data-view="' + c.view + '" style="text-align:left;cursor:pointer;border:1px solid var(--line)">' +
+          '<span class="ico ' + c.ico + '">' + svg(c.path, 22) + '</span>' +
+          '<span class="n">' + c.v + '</span><span class="l">' + esc(c.lbl) + '</span>' +
+          '<span class="trend">' + esc(c.trend) + '</span></button>';
       }).join("");
-      el("stats").querySelectorAll("[data-view]").forEach(function (n) {
-        n.addEventListener("click", function (e) { e.preventDefault(); setView(n.getAttribute("data-view")); });
-      });
+      el("stats").querySelectorAll("[data-view]").forEach(function (b) { b.addEventListener("click", function () { setView(b.getAttribute("data-view")); }); });
     });
     // recent quotes
-    window.sb.from("quote_requests").select("*").order("created_at", { ascending: false }).limit(4)
+    window.sb.from("quote_requests").select("*").order("created_at", { ascending: false }).limit(5)
       .then(function (r) {
         var rq = el("recentQuotes");
-        if (r.error || !(r.data || []).length) { rq.innerHTML = '<p class="form-note">No quote requests yet.</p>'; return; }
-        rq.innerHTML = r.data.map(quoteRow).join("");
+        if (r.error || !(r.data || []).length) { rq.innerHTML = '<div class="empty"><p>No quote enquiries yet.</p></div>'; return; }
+        rq.innerHTML = quoteTable(r.data, true);
+        wireQuoteRow(rq);
       });
   }
 
-  function quoteRow(q) {
-    var stMap = { "New": "badge--new", "Replied": "badge--replied", "Closed": "badge--closed" };
-    var what = (q.items || []).map(function (i) { return i.name + (i.qty > 1 ? " × " + i.qty : ""); }).join(", ");
-    if (q.notes) what += (what ? " · " : "") + q.notes;
-    return '<article class="quote-card"><div class="top"><div><h2>' + A.esc(q.name) + "</h2>" +
-      '<span class="when">' + A.esc(fmtDate(q.created_at)) + "</span></div>" +
-      '<span class="badge ' + (stMap[q.status] || "badge--new") + '">' + A.esc(q.status) + "</span></div>" +
-      '<p>' + A.esc(what || "—") + "</p>" +
-      '<div class="row"><a class="btn btn--blue btn--sm" href="tel:' + A.esc(q.phone) + '">' + svg(ICONS.phone, "#fff", 18) + "Call</a>" +
-      '<a class="btn btn--ghost btn--sm" href="#quotes" data-view="quotes">Open</a></div></article>';
-  }
-
-  /* ---------- Products list ---------- */
-  var prodState = { q: "", cat: "All categories", cats: [] };
+  /* ---------- Products ---------- */
+  var prodState = { q: "", cat: "All", cats: [] }, ALLP = [];
   function renderProducts() {
     var main = el("adminMain");
     main.innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
-      '<h2 style="font-size:18px;font-weight:600">Products</h2>' +
-      '<button class="btn btn--yellow btn--sm" id="addProd">' + svg(ICONS.plus, "#0B2536", 18) + "Add product</button></div>" +
-      '<div class="admin-search-row">' +
-      '<input id="ps" type="search" placeholder="Search products">' +
-      '<select id="pc"><option>All categories</option></select></div>' +
-      '<p class="form-note" id="pcnt"></p>' +
-      '<div class="admin-product-list" id="plist"></div>';
-    el("addProd").addEventListener("click", function () { currentEditId = null; setView("product-edit"); });
-    el("addProd").querySelector("svg").outerHTML = svg(ICONS.plus, "#0B2536", 18);
+      '<div class="admin-toolbar">' +
+      '<div class="search-input">' + svg(P.search, 18) + '<input id="ps" type="search" placeholder="Search by name, brand or category…"></div>' +
+      '<select id="pc" class="chip" style="padding:11px 14px"><option>All categories</option></select>' +
+      '<button class="btn btn--blue" id="addProd2">' + svg(P.plus, 18) + 'Add product</button></div>' +
+      '<div class="data-card"><div class="data-table-wrap" style="overflow-x:auto">' +
+      '<table class="data-table"><thead><tr>' +
+      '<th>Product</th><th>Category</th><th>Brand</th><th>Status</th><th style="text-align:right">Actions</th>' +
+      '</tr></thead><tbody id="pbody"></tbody></table></div></div>';
+    el("addProd2").addEventListener("click", function () { openProductModal(null); });
     el("ps").addEventListener("input", function () { prodState.q = el("ps").value; renderPlist(); });
     el("pc").addEventListener("change", function () { prodState.cat = el("pc").value; renderPlist(); });
-
-    // load categories for the filter dropdown
     window.sb.from("categories").select("name").order("sort_order").then(function (r) {
       prodState.cats = (r.data || []).map(function (c) { return c.name; });
-      el("pc").innerHTML = '<option>All categories</option>' + prodState.cats.map(function (c) {
-        return "<option>" + A.esc(c) + "</option>";
-      }).join("");
+      el("pc").innerHTML = '<option>All categories</option>' + prodState.cats.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
       loadAllProducts();
     });
   }
-  var ALLP = [];
   function loadAllProducts() {
     window.sb.from("products").select("*").order("sort_order").order("created_at", { ascending: false })
       .then(function (r) {
-        if (r.error) { el("plist").innerHTML = '<p class="form-msg err">' + A.esc(r.error.message) + "</p>"; return; }
-        ALLP = r.data || [];
-        renderPlist();
+        if (r.error) { el("pbody").innerHTML = '<tr><td colspan="5"><div class="form-msg err">' + esc(r.error.message) + '</div></td></tr>'; return; }
+        ALLP = r.data || []; renderPlist();
       });
   }
   function renderPlist() {
     var q = prodState.q.toLowerCase();
     var list = ALLP.filter(function (p) {
-      if (prodState.cat !== "All categories" && p.category !== prodState.cat) return false;
+      if (prodState.cat !== "All" && p.category !== prodState.cat) return false;
       if (!q) return true;
       return [p.name, p.brand, p.sub_category, p.category].filter(Boolean).join(" ").toLowerCase().indexOf(q) !== -1;
     });
-    var live = list.filter(function (p) { return p.is_visible; }).length;
-    el("pcnt").textContent = list.length + " shown · " + live + " live on website";
-    var box = el("plist");
-    if (!list.length) { box.innerHTML = '<p class="form-note">No products found.</p>'; return; }
-    box.innerHTML = list.map(function (p) {
-      var img = A.imgUrl(p.image_url);
-      var imgEl = img ? '<div class="img"><img src="' + A.esc(img) + '" alt=""></div>' : '<div class="img"></div>';
-      return '<div class="admin-product-row">' + imgEl +
-        '<a class="meta" href="#" data-edit="' + p.id + '"><span class="nm">' + A.esc(p.name) + "</span>" +
-        '<span class="ct">' + A.esc(p.category) + (p.sub_category ? " · " + A.esc(p.sub_category) : "") + "</span></a>" +
-        '<button class="switch" role="switch" aria-checked="' + (p.is_visible ? "true" : "false") + '" data-toggle="' + p.id + '" aria-label="Show on website">' +
-        '<span class="track"></span><span class="knob"></span></button>' +
-        '<button class="btn btn--ghost btn--sm" data-del="' + p.id + '" aria-label="Delete">' + svg(ICONS.trash, "#4A5F6E", 18) + "</button></div>";
+    var body = el("pbody");
+    if (!list.length) { body.innerHTML = '<tr><td colspan="5"><div class="empty">' + svg(P.image, 48) + '<p>No products yet. Click <b>Add product</b> to create your first.</p></div></td></tr>'; return; }
+    body.innerHTML = list.map(function (p) {
+      var img = A.imgUrl(p.image_url || (p.images && p.images[0]));
+      var thumb = img ? '<img class="tbl-thumb" src="' + esc(img) + '" alt="">' : '<span class="tbl-thumb-ph">' + svg(P.image, 22) + '</span>';
+      var vis = p.is_visible ? '<span class="pill pill--visible">Visible</span>' : '<span class="pill pill--hidden">Hidden</span>';
+      return '<tr>' +
+        '<td data-label="Product"><div style="display:flex;gap:12px;align-items:center">' + thumb + '<div><div class="pname">' + esc(p.name) + '</div>' + (p.sub_category ? '<div class="psub">' + esc(p.sub_category) + '</div>' : '') + '</div></div></td>' +
+        '<td data-label="Category">' + esc(p.category) + '</td>' +
+        '<td data-label="Brand">' + esc(p.brand || "—") + '</td>' +
+        '<td data-label="Status">' + vis + '</td>' +
+        '<td data-label="" style="text-align:right"><div class="row-actions" style="justify-content:flex-end">' +
+        '<button class="icon-btn" data-toggle="' + p.id + '" aria-label="Toggle visibility" title="' + (p.is_visible ? "Hide" : "Show") + '">' + svg(p.is_visible ? P.eye : P.eyeOff, 17) + '</button>' +
+        '<button class="icon-btn" data-edit="' + p.id + '" aria-label="Edit" title="Edit">' + svg(P.edit, 17) + '</button>' +
+        '<button class="icon-btn icon-btn--danger" data-del="' + p.id + '" aria-label="Delete" title="Delete">' + svg(P.trash, 17) + '</button>' +
+        '</div></td></tr>';
     }).join("");
-    box.querySelectorAll("[data-edit]").forEach(function (a) {
-      a.addEventListener("click", function (e) { e.preventDefault(); currentEditId = +a.getAttribute("data-edit"); setView("product-edit"); });
-    });
-    box.querySelectorAll("[data-toggle]").forEach(function (b) {
+    body.querySelectorAll("[data-edit]").forEach(function (b) { b.addEventListener("click", function () { var p = ALLP.find(function (x) { return x.id === +b.getAttribute("data-edit"); }); if (p) openProductModal(p); }); });
+    body.querySelectorAll("[data-toggle]").forEach(function (b) {
       b.addEventListener("click", function () {
-        var id = +b.getAttribute("data-toggle");
-        var on = b.getAttribute("aria-checked") === "true";
-        window.sb.from("products").update({ is_visible: !on, updated_at: new Date().toISOString() }).eq("id", id)
-          .then(function (r) {
-            if (r.error) { A.toast("Could not update"); return; }
-            b.setAttribute("aria-checked", !on ? "true" : "false");
-            var p = ALLP.find(function (x) { return x.id === id; }); if (p) p.is_visible = !on;
-            renderPlist();
-          });
+        var id = +b.getAttribute("data-toggle"), p = ALLP.find(function (x) { return x.id === id; });
+        if (!p) return;
+        window.sb.from("products").update({ is_visible: !p.is_visible, updated_at: new Date().toISOString() }).eq("id", id)
+          .then(function (r) { if (r.error) { A.toast("Could not update"); return; } p.is_visible = !p.is_visible; renderPlist(); A.toast(p.is_visible ? "Now visible on site" : "Hidden from site"); });
       });
     });
-    box.querySelectorAll("[data-del]").forEach(function (b) {
+    body.querySelectorAll("[data-del]").forEach(function (b) {
       b.addEventListener("click", function () {
-        var id = +b.getAttribute("data-del");
-        var p = ALLP.find(function (x) { return x.id === id; });
-        if (!confirm("Delete “" + (p ? p.name : "this product") + "”? This cannot be undone.")) return;
+        var id = +b.getAttribute("data-del"), p = ALLP.find(function (x) { return x.id === id; });
+        if (!p) return;
+        if (!confirm("Delete \"" + p.name + "\"? This also removes its photos. This cannot be undone.")) return;
         window.sb.from("products").delete().eq("id", id).then(function (r) {
           if (r.error) { A.toast("Could not delete: " + r.error.message); return; }
+          // best-effort remove its images from storage
+          (p.images || []).forEach(removeImage); if (p.image_url) removeImage(p.image_url);
           ALLP = ALLP.filter(function (x) { return x.id !== id; });
           A.toast("Product deleted"); renderPlist();
         });
@@ -282,161 +287,170 @@
     });
   }
 
-  /* ---------- Product edit (add / update) ---------- */
-  var currentEditId = null;
-  var editImages = [];
-  function renderProductEdit(id) {
-    var main = el("adminMain");
-    editImages = [];
-    var isNew = !id;
-    el("viewTitle").textContent = isNew ? "Add product" : "Edit product";
-    var catOpts = CFG.fallbackCategories.map(function (c) { return "<option>" + A.esc(c.name) + "</option>"; }).join("");
-    main.innerHTML =
-      '<a class="btn btn--ghost btn--sm" href="#" id="backBtn" style="align-self:flex-start">' + svg(ICONS.back, "#0B2536", 20) + "Back to products</a>" +
-      '<form class="admin-form" id="pform" novalidate>' +
-      '<div class="field"><label for="pn">Product name</label><input id="pn" type="text" placeholder="e.g. Sokkia B40A" required></div>' +
-      '<div class="field"><label for="pcat">Category</label><select id="pcat">' + catOpts + "</select></div>" +
-      '<div class="field"><label for="psub">Sub category</label><input id="psub" type="text" placeholder="e.g. Automatic Level"></div>' +
+  /* ---------- Product modal (add / edit + images) ---------- */
+  var editImages = [], editId = null, visOn = true;
+  function openProductModal(prod) {
+    editId = prod ? prod.id : null;
+    editImages = []; visOn = prod ? !!prod.is_visible : true;
+    el("pModalTitle").textContent = prod ? "Edit product" : "Add product";
+    var catOpts = CFG.fallbackCategories.map(function (c) { return "<option>" + esc(c.name) + "</option>"; }).join("");
+    el("pModalBody").innerHTML =
+      '<form id="pform" novalidate><div class="form-grid">' +
+      '<div class="field full"><label for="pn">Product name <span class="req">*</span></label><input id="pn" type="text" placeholder="e.g. Sokkia B40A" required></div>' +
+      '<div class="field"><label for="pcat">Category <span class="req">*</span></label><select id="pcat">' + catOpts + '</select></div>' +
       '<div class="field"><label for="pbrand">Brand</label><input id="pbrand" type="text" placeholder="e.g. Sokkia"></div>' +
-      '<div class="field"><label for="pdesc">Description</label><textarea id="pdesc"></textarea></div>' +
-      '<div><span style="font-size:14px;font-weight:600">Photos</span>' +
-      '<div class="photo-grid" id="photoGrid" style="margin-top:8px"></div>' +
-      '<input type="file" id="photoInput" accept="image/*" style="display:none"></div>' +
-      '<div class="toggle-row"><div class="ti"><span class="t">Show on website</span><span class="s">Visible in the Products page</span></div>' +
-      '<button class="switch" type="button" id="visSwitch" role="switch" aria-checked="true"><span class="track"></span><span class="knob"></span></button></div>' +
-      '<div id="pformMsg"></div>' +
-      '<div class="admin-footer-bar">' +
-      '<button class="btn btn--ghost" type="button" id="cancelBtn">Cancel</button>' +
-      '<button class="btn btn--blue" type="submit" style="flex:2">Save product</button></div>' +
-      "</form>";
-    el("backBtn").querySelector("svg").outerHTML = svg(ICONS.back, "#0B2536", 20);
+      '<div class="field full"><label for="psub">Sub category</label><input id="psub" type="text" placeholder="e.g. Automatic Level"></div>' +
+      '<div class="field full"><label for="pdesc">Description</label><textarea id="pdesc" placeholder="Short description shown on the product card"></textarea></div>' +
+      '</div>' +
+      '<div style="margin-top:18px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">' +
+      '<span style="font-family:var(--ff-display);font-weight:600;font-size:14px">Photos</span>' +
+      '<span class="form-note">First image is the cover · click a photo to make it cover</span></div>' +
+      '<div class="img-drop" id="imgDrop">' + svg(P.upload, 24).replace("<svg ", "<svg style=\"margin:0 auto;display:block\" ") +
+      '<div style="margin-top:12px"><b>Click to upload</b> or drag &amp; drop</div><p>PNG, JPG or WEBP · max 4 MB</p></div>' +
+      '<input type="file" id="photoInput" accept="image/*" multiple style="display:none">' +
+      '<div class="img-thumbs" id="imgThumbs"></div></div>' +
+      '<div id="pformMsg" style="margin-top:14px"></div></form>';
+    el("pModalFoot").innerHTML =
+      '<button class="btn btn--outline" type="button" data-pm-close>Cancel</button>' +
+      '<button class="btn btn--blue" type="button" id="pSave">' + svg(P.check, 18) + 'Save product</button>';
 
-    // visibility switch
-    var visOn = true;
-    var vs = el("visSwitch");
-    vs.addEventListener("click", function () { visOn = !visOn; vs.setAttribute("aria-checked", visOn ? "true" : "false"); });
+    // wire drop zone + file input
+    var drop = el("imgDrop"), input = el("photoInput");
+    drop.addEventListener("click", function () { input.click(); });
+    drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("drag"); });
+    drop.addEventListener("dragleave", function () { drop.classList.remove("drag"); });
+    drop.addEventListener("drop", function (e) {
+      e.preventDefault(); drop.classList.remove("drag");
+      if (e.dataTransfer && e.dataTransfer.files) uploadFiles(e.dataTransfer.files);
+    });
+    input.addEventListener("change", function () { uploadFiles(input.files); input.value = ""; });
+    el("pSave").addEventListener("click", saveProduct);
 
-    // photo upload
-    el("photoInput").addEventListener("change", handleUpload);
-    function renderPhotos() {
-      var g = el("photoGrid");
-      var slots = editImages.map(function (url, i) {
-        return '<div class="photo-slot"><img src="' + A.esc(url) + '" alt=""><button type="button" class="rm" data-rm="' + i + '" aria-label="Remove">×</button></div>';
-      }).join("");
-      g.innerHTML = slots + '<button class="upload-btn" type="button" id="uploadBtn">+ Upload</button>';
-      g.querySelector("#uploadBtn").addEventListener("click", function () { el("photoInput").click(); });
-      g.querySelectorAll("[data-rm]").forEach(function (b) {
-        b.addEventListener("click", function () { editImages.splice(+b.getAttribute("data-rm"), 1); renderPhotos(); });
-      });
-    }
-    function handleUpload() {
-      var f = el("photoInput").files[0]; if (!f) return;
-      if (f.size > 4 * 1024 * 1024) { A.toast("Image too large (max 4 MB)"); return; }
-      var ext = (f.name.split(".").pop() || "jpg").toLowerCase();
-      var path = "products/" + (Date.now()) + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
-      window.sb.storage.from(BUCKET).upload(path, f, { upsert: false }).then(function (r) {
-        if (r.error) { A.toast("Upload failed: " + r.error.message); return; }
-        var pub = CFG.supabaseUrl + "/storage/v1/object/public/" + BUCKET + "/" + path;
-        editImages.push(pub);
-        el("photoInput").value = "";
-        renderPhotos();
-      });
-    }
-
-    // cancel / back
-    el("cancelBtn").addEventListener("click", function () { currentEditId = null; setView("products"); });
-    el("backBtn").addEventListener("click", function (e) { e.preventDefault(); currentEditId = null; setView("products"); });
-
-    // save (attached for both new and existing products)
-    el("pform").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var name = el("pn").value.trim();
-      var cat = el("pcat").value;
-      if (!name || !cat) { el("pformMsg").innerHTML = '<div class="form-msg err">Product name and category are required.</div>'; return; }
-      var row = {
-        name: name,
-        category: cat,
-        sub_category: el("psub").value.trim() || null,
-        brand: el("pbrand").value.trim() || null,
-        description: el("pdesc").value.trim() || null,
-        images: editImages,
-        image_url: editImages[0] || null,
-        is_visible: visOn,
-        updated_at: new Date().toISOString()
-      };
-      var btn = el("pform").querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Saving…";
-      var op;
-      if (isNew) {
-        row.sort_order = 0;
-        op = window.sb.from("products").insert(row);
-      } else {
-        op = window.sb.from("products").update(row).eq("id", id);
-      }
-      op.then(function (r) {
-        btn.disabled = false; btn.textContent = "Save product";
-        if (r.error) { el("pformMsg").innerHTML = '<div class="form-msg err">' + A.esc(r.error.message) + "</div>"; return; }
-        A.toast(isNew ? "Product added" : "Product saved");
-        currentEditId = null; setView("products");
+    renderThumbs();
+    if (!prod) { openPModal(); return; }
+    // load existing product
+    el("pn").value = prod.name || "";
+    el("pcat").value = prod.category || "";
+    el("pbrand").value = prod.brand || "";
+    el("psub").value = prod.sub_category || "";
+    el("pdesc").value = prod.description || "";
+    editImages = Array.isArray(prod.images) ? prod.images.slice() : (prod.image_url ? [prod.image_url] : []);
+    renderThumbs();
+    openPModal();
+  }
+  function renderThumbs() {
+    var box = el("imgThumbs"); if (!box) return;
+    box.innerHTML = editImages.map(function (url, i) {
+      return '<div class="img-thumb" data-set="' + i + '" title="Click to make cover">' +
+        '<img src="' + esc(A.imgUrl(url)) + '" alt="">' +
+        (i === 0 ? '<span class="primary-tag">Cover</span>' : '') +
+        '<button type="button" class="rm" data-rm="' + i + '" aria-label="Remove photo">' + svg("M5 5l14 14M19 5L5 19", 13) + '</button></div>';
+    }).join("");
+    box.querySelectorAll("[data-rm]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var i = +b.getAttribute("data-rm");
+        removeImage(editImages[i]);      // best-effort storage delete
+        editImages.splice(i, 1); renderThumbs();
       });
     });
-    renderPhotos();
-    if (isNew) return;
-    // load existing product into the form
-    window.sb.from("products").select("*").eq("id", id).single().then(function (r) {
-      if (r.error || !r.data) { A.toast("Product not found"); currentEditId = null; setView("products"); return; }
-      var p = r.data;
-      el("pn").value = p.name || "";
-      el("pcat").value = p.category || "";
-      el("psub").value = p.sub_category || "";
-      el("pbrand").value = p.brand || "";
-      el("pdesc").value = p.description || "";
-      visOn = !!p.is_visible; vs.setAttribute("aria-checked", visOn ? "true" : "false");
-      editImages = Array.isArray(p.images) ? p.images.slice() : (p.image_url ? [p.image_url] : []);
-      renderPhotos();
+    box.querySelectorAll("[data-set]").forEach(function (t) {
+      t.addEventListener("click", function () {
+        var i = +t.getAttribute("data-set");
+        if (i === 0) return;
+        var m = editImages.splice(i, 1)[0]; editImages.unshift(m); renderThumbs();
+      });
     });
   }
+  function uploadFiles(files) {
+    var arr = Array.prototype.slice.call(files || []);
+    if (!arr.length) return;
+    var ok = arr.filter(function (f) { return /^image\//.test(f.type) && f.size <= 4 * 1024 * 1024; });
+    if (ok.length !== arr.length) A.toast("Some files skipped — images only, max 4 MB");
+    if (!ok.length) return;
+    var done = 0;
+    ok.forEach(function (f) {
+      var ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+      var path = "products/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+      window.sb.storage.from(BUCKET).upload(path, f, { upsert: false }).then(function (r) {
+        if (r.error) { A.toast("Upload failed: " + r.error.message); }
+        else { editImages.push(CFG.supabaseUrl + "/storage/v1/object/public/" + BUCKET + "/" + path); renderThumbs(); }
+        if (++done === ok.length) A.toast(ok.length + " photo(s) added");
+      });
+    });
+  }
+  function saveProduct() {
+    var name = el("pn").value.trim(), cat = el("pcat").value;
+    if (!name || !cat) { el("pformMsg").innerHTML = '<div class="form-msg err">Product name and category are required.</div>'; return; }
+    var row = {
+      name: name, category: cat,
+      sub_category: el("psub").value.trim() || null,
+      brand: el("pbrand").value.trim() || null,
+      description: el("pdesc").value.trim() || null,
+      images: editImages, image_url: editImages[0] || null,
+      is_visible: visOn, updated_at: new Date().toISOString()
+    };
+    var btn = el("pSave"); btn.disabled = true; btn.textContent = "Saving…";
+    var op = editId ? window.sb.from("products").update(row).eq("id", editId) : window.sb.from("products").insert(Object.assign({ sort_order: 0 }, row));
+    op.then(function (r) {
+      btn.disabled = false; btn.innerHTML = svg(P.check, 18) + "Save product";
+      if (r.error) { el("pformMsg").innerHTML = '<div class="form-msg err">' + esc(r.error.message) + "</div>"; return; }
+      A.toast(editId ? "Product updated" : "Product added");
+      closePModal(); loadAllProducts(); updateBadges();
+    });
+  }
+  function openPModal() { var m = el("pModal"); m.classList.add("open"); m.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; }
+  function closePModal() { var m = el("pModal"); m.classList.remove("open"); m.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; }
 
-  /* ---------- Quote requests ---------- */
+  /* ---------- Quote enquiries ---------- */
   var qState = { f: "All" };
   function renderQuotes() {
     var main = el("adminMain");
     main.innerHTML =
-      '<h2 style="font-size:18px;font-weight:600">Quote requests</h2>' +
-      '<div class="chips-row" id="qchips"></div>' +
-      '<div id="qlist" style="display:flex;flex-direction:column;gap:12px"></div>';
+      '<div class="admin-toolbar"><div class="chip-row" id="qchips"></div></div>' +
+      '<div class="data-card"><div class="data-table-wrap" style="overflow-x:auto">' +
+      '<table class="data-table"><thead><tr><th>Customer</th><th>Items</th><th>Contact</th><th>Status</th><th>Date</th><th style="text-align:right">Actions</th></tr></thead>' +
+      '<tbody id="qbody"></tbody></table></div></div>';
     el("qchips").innerHTML = ["All", "New", "Replied", "Closed"].map(function (l) {
-      return '<button class="chip-btn ' + (l === qState.f ? "is-active" : "") + '" data-f="' + l + '">' + l + "</button>";
+      return '<button class="chip ' + (l === qState.f ? "is-active" : "") + '" data-f="' + l + '">' + l + "</button>";
     }).join("");
     el("qchips").querySelectorAll("[data-f]").forEach(function (b) {
       b.addEventListener("click", function () { qState.f = b.getAttribute("data-f"); renderQuotes(); });
     });
     window.sb.from("quote_requests").select("*").order("created_at", { ascending: false }).then(function (r) {
-      var box = el("qlist");
-      if (r.error) { box.innerHTML = '<p class="form-msg err">' + A.esc(r.error.message) + "</p>"; return; }
+      var body = el("qbody");
+      if (r.error) { body.innerHTML = '<tr><td colspan="6"><div class="form-msg err">' + esc(r.error.message) + "</div></td></tr>"; return; }
       var list = r.data || [];
       if (qState.f !== "All") list = list.filter(function (q) { return q.status === qState.f; });
-      if (!list.length) { box.innerHTML = '<p class="form-note">No quote requests.</p>'; return; }
-      box.innerHTML = list.map(function (q) {
-        var stMap = { "New": "badge--new", "Replied": "badge--replied", "Closed": "badge--closed" };
-        var items = (q.items || []).map(function (i) { return A.esc(i.name + (i.qty > 1 ? " × " + i.qty : "")); }).join("<br>");
-        var detail = (q.company ? A.esc(q.company) + " · " : "") + A.esc(q.phone) + (q.email ? " · " + A.esc(q.email) : "");
-        var next = q.status === "New" ? "Replied" : (q.status === "Replied" ? "Closed" : "New");
-        return '<article class="quote-card"><div class="top"><div><h2>' + A.esc(q.name) + "</h2>" +
-          '<span class="when">' + A.esc(fmtDate(q.created_at)) + "</span></div>" +
-          '<span class="badge ' + (stMap[q.status] || "badge--new") + '">' + A.esc(q.status) + "</span></div>" +
-          '<p style="font-size:14px">' + (items || "—") + "</p>" +
-          (q.notes ? '<p style="font-size:14px;color:var(--muted)">Note: ' + A.esc(q.notes) + "</p>" : "") +
-          '<p class="form-note">' + detail + "</p>" +
-          '<div class="row"><a class="btn btn--blue btn--sm" href="tel:' + A.esc(q.phone) + '">' + svg(ICONS.phone, "#fff", 18) + "Call</a>" +
-          '<button class="btn btn--ghost btn--sm" data-status="' + q.id + '" data-next="' + next + '">Mark as ' + next.toLowerCase() + "</button></div></article>";
-      }).join("");
-      box.querySelectorAll("[data-status]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var id = b.getAttribute("data-status"), next = b.getAttribute("data-next");
-          window.sb.from("quote_requests").update({ status: next }).eq("id", id).then(function (r) {
-            if (r.error) { A.toast("Could not update"); return; }
-            A.toast("Marked as " + next); renderQuotes();
-          });
+      if (!list.length) { body.innerHTML = '<tr><td colspan="6"><div class="empty"><p>No quote enquiries ' + (qState.f === "All" ? "yet" : "in this filter") + '.</p></div></td></tr>'; return; }
+      body.innerHTML = quoteTable(list, false);
+      wireQuoteRow(body);
+    });
+  }
+  function quoteTable(list, mini) {
+    return list.map(function (q) {
+      var stMap = { "New": "pill--new", "Replied": "pill--contacted", "Closed": "pill--closed" };
+      var items = (q.items || []);
+      var itemTxt = items.length ? items.map(function (i) { return i.name + (i.qty > 1 ? " ×" + i.qty : ""); }).join(", ") : (q.notes ? "—" : "—");
+      if (itemTxt === "—" && q.notes) itemTxt = q.notes.slice(0, 40);
+      var cols =
+        '<td data-label="Customer"><div class="pname">' + esc(q.name) + '</div>' + (q.company ? '<div class="psub">' + esc(q.company) + '</div>' : '') + '</td>' +
+        '<td data-label="Items">' + esc(itemTxt) + '</td>' +
+        '<td data-label="Contact"><div class="psub">' + esc(q.phone) + '</div>' + (q.email ? '<div class="psub">' + esc(q.email) + '</div>' : '') + '</td>' +
+        '<td data-label="Status"><span class="pill ' + (stMap[q.status] || "pill--new") + '">' + esc(q.status) + '</span></td>' +
+        '<td data-label="Date">' + esc(fmtDate(q.created_at)) + '</td>';
+      var actions = '<td data-label="" style="text-align:right"><div class="row-actions" style="justify-content:flex-end">' +
+        '<a class="icon-btn" href="tel:' + esc(q.phone) + '" aria-label="Call" title="Call">' + svg(P.phone, 17) + '</a>' +
+        '<button class="icon-btn" data-qview="' + q.id + '" aria-label="View" title="View details">' + svg(P.eye, 17) + '</button></div></td>';
+      return '<tr>' + cols + (mini ? '' : '') + (mini ? actions : actions) + '</tr>';
+    }).join("");
+  }
+  function wireQuoteRow(root) {
+    root.querySelectorAll("[data-qview]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = +b.getAttribute("data-qview");
+        window.sb.from("quote_requests").select("*").eq("id", id).single().then(function (r) {
+          if (r.data) openEnquiryModal(r.data, "quote");
         });
       });
     });
@@ -446,36 +460,96 @@
   function renderMessages() {
     var main = el("adminMain");
     main.innerHTML =
-      '<h2 style="font-size:18px;font-weight:600">Messages</h2>' +
-      '<div id="mlist" style="display:flex;flex-direction:column;gap:12px"></div>';
+      '<div class="data-card"><div class="data-table-wrap" style="overflow-x:auto">' +
+      '<table class="data-table"><thead><tr><th>From</th><th>Message</th><th>Contact</th><th>Status</th><th>Date</th><th style="text-align:right">Actions</th></tr></thead>' +
+      '<tbody id="mbody"></tbody></table></div></div>';
     window.sb.from("contact_messages").select("*").order("created_at", { ascending: false }).then(function (r) {
-      var box = el("mlist");
-      if (r.error) { box.innerHTML = '<p class="form-msg err">' + A.esc(r.error.message) + "</p>"; return; }
+      var body = el("mbody");
+      if (r.error) { body.innerHTML = '<tr><td colspan="6"><div class="form-msg err">' + esc(r.error.message) + "</div></td></tr>"; return; }
       var list = r.data || [];
-      if (!list.length) { box.innerHTML = '<p class="form-note">No messages yet.</p>'; return; }
-      box.innerHTML = list.map(function (m) {
-        return '<article class="quote-card"><div class="top"><div><h2>' + A.esc(m.name) + "</h2>" +
-          '<span class="when">' + A.esc(fmtDate(m.created_at)) + (m.is_read ? " · read" : " · new") + "</span></div>" +
-          '<span class="badge ' + (m.is_read ? "badge--closed" : "badge--new") + '">' + (m.is_read ? "Read" : "New") + "</span></div>" +
-          '<p>' + A.esc(m.message) + "</p>" +
-          '<p class="form-note">' + A.esc(m.phone || "") + (m.email ? " · " + A.esc(m.email) : "") + "</p>" +
-          '<div class="row"><a class="btn btn--blue btn--sm" href="mailto:' + A.esc(m.email || "") + '">' + svg(ICONS.mail, "#fff", 18) + "Reply</a>" +
-          '<button class="btn btn--ghost btn--sm" data-read="' + m.id + '">Mark read</button>' +
-          '<button class="btn btn--ghost btn--sm" data-mdel="' + m.id + '">' + svg(ICONS.trash, "#4A5F6E", 18) + "</button></div></article>";
+      if (!list.length) { body.innerHTML = '<tr><td colspan="6"><div class="empty">' + svg(P.messages, 48) + '<p>No messages yet.</p></div></td></tr>'; return; }
+      body.innerHTML = list.map(function (m) {
+        var pill = m.is_read ? '<span class="pill pill--read">Read</span>' : '<span class="pill pill--new">New</span>';
+        var preview = (m.message || "").slice(0, 60) + ((m.message || "").length > 60 ? "…" : "");
+        return '<tr>' +
+          '<td data-label="From"><div class="pname">' + esc(m.name) + '</div></td>' +
+          '<td data-label="Message" style="max-width:280px"><span class="psub" style="color:var(--slate-600)">' + esc(preview) + '</span></td>' +
+          '<td data-label="Contact"><div class="psub">' + esc(m.phone || "—") + '</div>' + (m.email ? '<div class="psub">' + esc(m.email) + '</div>' : '') + '</td>' +
+          '<td data-label="Status">' + pill + '</td>' +
+          '<td data-label="Date">' + esc(fmtDate(m.created_at)) + '</td>' +
+          '<td data-label="" style="text-align:right"><div class="row-actions" style="justify-content:flex-end">' +
+          '<a class="icon-btn" href="mailto:' + esc(m.email || "") + '" aria-label="Reply" title="Reply">' + svg(P.reply, 17) + '</a>' +
+          '<button class="icon-btn" data-mview="' + m.id + '" aria-label="View" title="View">' + svg(P.eye, 17) + '</button>' +
+          '<button class="icon-btn icon-btn--danger" data-mdel="' + m.id + '" aria-label="Delete" title="Delete">' + svg(P.trash, 17) + '</button></div></td></tr>';
       }).join("");
-      box.querySelectorAll("[data-read]").forEach(function (b) {
+      body.querySelectorAll("[data-mview]").forEach(function (b) {
         b.addEventListener("click", function () {
-          window.sb.from("contact_messages").update({ is_read: true }).eq("id", b.getAttribute("data-read")).then(function () { renderMessages(); });
+          var id = +b.getAttribute("data-mview");
+          window.sb.from("contact_messages").select("*").eq("id", id).single().then(function (r) {
+            if (r.data) { openEnquiryModal(r.data, "message"); if (!r.data.is_read) markRead(r.data.id); }
+          });
         });
       });
-      box.querySelectorAll("[data-mdel]").forEach(function (b) {
+      body.querySelectorAll("[data-mdel]").forEach(function (b) {
         b.addEventListener("click", function () {
           if (!confirm("Delete this message?")) return;
-          window.sb.from("contact_messages").delete().eq("id", b.getAttribute("data-mdel")).then(function () { A.toast("Deleted"); renderMessages(); });
+          window.sb.from("contact_messages").delete().eq("id", +b.getAttribute("data-mdel")).then(function () { A.toast("Deleted"); renderMessages(); updateBadges(); });
         });
       });
     });
   }
+  function markRead(id) {
+    window.sb.from("contact_messages").update({ is_read: true }).eq("id", id).then(function () { updateBadges(); });
+  }
+
+  /* ---------- Enquiry detail modal ---------- */
+  function openEnquiryModal(row, kind) {
+    var title = el("eModalTitle"), body = el("eModalBody"), foot = el("eModalFoot");
+    title.textContent = kind === "quote" ? "Quote enquiry" : "Message";
+    if (kind === "quote") {
+      var items = (row.items || []);
+      var itemTags = items.length ? '<div class="item-tags">' + items.map(function (i) {
+        return '<span class="item-tag">' + esc(i.name + (i.qty > 1 ? " ×" + i.qty : "")) + "</span>";
+      }).join("") + "</div>" : '<p class="form-note">No items selected.</p>';
+      var next = row.status === "New" ? "Replied" : (row.status === "Replied" ? "Closed" : "New");
+      body.innerHTML = '<div class="enquiry-detail">' +
+        '<dl class="dl"><dt>Name</dt><dd>' + esc(row.name) + '</dd>' +
+        (row.company ? '<dt>Company</dt><dd>' + esc(row.company) + '</dd>' : '') +
+        '<dt>Phone</dt><dd><a href="tel:' + esc(row.phone) + '">' + esc(row.phone) + '</a></dd>' +
+        (row.email ? '<dt>Email</dt><dd><a href="mailto:' + esc(row.email) + '">' + esc(row.email) + '</a></dd>' : '') +
+        '<dt>Status</dt><dd><span class="pill pill--' + ({New:"new",Replied:"contacted",Closed:"closed"}[row.status]||"new") + '">' + esc(row.status) + '</span></dd>' +
+        '<dt>Received</dt><dd>' + esc(fmtDate(row.created_at)) + '</dd></dl>' +
+        '<div><span class="form-note" style="display:block;margin-bottom:8px">Requested items</span>' + itemTags + '</div>' +
+        (row.notes ? '<div><span class="form-note" style="display:block;margin-bottom:8px">Notes</span><div class="msg-box">' + esc(row.notes) + "</div></div>" : "") +
+        "</div>";
+      foot.innerHTML = '<a class="btn btn--blue" href="tel:' + esc(row.phone) + '">' + svg(P.phone, 18) + 'Call customer</a>' +
+        '<button class="btn btn--outline" type="button" data-em-close>Close</button>' +
+        '<button class="btn btn--amber" type="button" data-status="' + row.id + '" data-next="' + next + '">Mark as ' + next.toLowerCase() + "</button>";
+      var sb2 = foot.querySelector("[data-status]");
+      if (sb2) sb2.addEventListener("click", function () {
+        var nx = sb2.getAttribute("data-next");
+        window.sb.from("quote_requests").update({ status: nx }).eq("id", +sb2.getAttribute("data-status")).then(function (r) {
+          if (r.error) { A.toast("Could not update"); return; }
+          A.toast("Marked as " + nx); closeEModal(); updateBadges(); if (location.hash === "#quotes") renderQuotes(); else renderQuotes();
+        });
+      });
+    } else {
+      body.innerHTML = '<div class="enquiry-detail">' +
+        '<dl class="dl"><dt>Name</dt><dd>' + esc(row.name) + '</dd>' +
+        (row.phone ? '<dt>Phone</dt><dd><a href="tel:' + esc(row.phone) + '">' + esc(row.phone) + '</a></dd>' : '') +
+        (row.email ? '<dt>Email</dt><dd><a href="mailto:' + esc(row.email) + '">' + esc(row.email) + '</a></dd>' : '') +
+        '<dt>Status</dt><dd><span class="pill ' + (row.is_read ? "pill--read" : "pill--new") + '">' + (row.is_read ? "Read" : "New") + '</span></dd>' +
+        '<dt>Received</dt><dd>' + esc(fmtDate(row.created_at)) + '</dd></dl>' +
+        '<div><span class="form-note" style="display:block;margin-bottom:8px">Message</span><div class="msg-box">' + esc(row.message) + "</div></div></div>";
+      foot.innerHTML = '<a class="btn btn--blue" href="mailto:' + esc(row.email || "") + '">' + svg(P.reply, 18) + 'Reply</a>' +
+        '<button class="btn btn--outline" type="button" data-em-close>Close</button>' +
+        (row.is_read ? '' : '<button class="btn btn--amber" type="button" data-read="' + row.id + '">Mark as read</button>');
+      var rb = foot.querySelector("[data-read]");
+      if (rb) rb.addEventListener("click", function () { markRead(+rb.getAttribute("data-read")); closeEModal(); renderMessages(); });
+    }
+    var m = el("eModal"); m.classList.add("open"); m.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
+  }
+  function closeEModal() { var m = el("eModal"); m.classList.remove("open"); m.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; }
 
   // boot
   document.addEventListener("DOMContentLoaded", init);

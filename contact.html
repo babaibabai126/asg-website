@@ -8,55 +8,77 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body data-page="contact">
 <div data-header></div>
 
-<section class="page-head"><div class="wrap">
-  <span class="breadcrumb">Home / Contact Us</span>
-  <h1>Contact Us</h1>
-  <p>Call, email or visit us at Old China Bazar Street, Kolkata.</p>
-</div></section>
+<section class="page-hero">
+  <div class="wrap">
+    <span class="breadcrumb"><a href="index.html">Home</a> / Contact Us</span>
+    <h1>Get in touch</h1>
+    <p class="lead">Call, email or visit us at Old China Bazar Street, Kolkata — or send a message and we'll get back to you.</p>
+  </div>
+</section>
 
+<!-- Quick contact cards -->
 <section class="section" style="padding-bottom:0"><div class="wrap">
-  <div class="contact-cards">
-    <a class="contact-card" href="tel:+918910888750">
-      <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"></path></svg></span>
-      <span style="display:flex;flex-direction:column;gap:2px"><span class="label">Jayanta De, Partner</span><span class="val">89108 88750</span></span>
+  <div class="contact-info">
+    <a class="cinfo" href="tel:+918910888750">
+      <span class="ico" style="background:linear-gradient(135deg,var(--brand),var(--brand-600));color:#fff" id="ciPhone1"></span>
+      <h3>Jayanta De</h3>
+      <p>Partner</p>
+      <p style="color:var(--brand);font-weight:600">89108 88750</p>
     </a>
-    <a class="contact-card" href="tel:+919836932202">
-      <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"></path></svg></span>
-      <span style="display:flex;flex-direction:column;gap:2px"><span class="label">Shreyashi Biswas, Partner</span><span class="val">98369 32202</span></span>
+    <a class="cinfo" href="tel:+919836932202">
+      <span class="ico" style="background:linear-gradient(135deg,var(--brand),var(--brand-600));color:#fff" id="ciPhone2"></span>
+      <h3>Shreyashi Biswas</h3>
+      <p>Partner</p>
+      <p style="color:var(--brand);font-weight:600">98369 32202</p>
     </a>
-    <a class="contact-card" href="mailto:asgeosolutions@gmail.com">
-      <span class="ico dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3zM3 7l9 7 9-7"></path></svg></span>
-      <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="label">Email</span><span class="val sm">asgeosolutions@gmail.com</span></span>
+    <a class="cinfo" href="mailto:asgeosolutions@gmail.com">
+      <span class="ico" style="background:linear-gradient(135deg,var(--teal),#0A8A80);color:#fff" id="ciMail"></span>
+      <h3>Email</h3>
+      <p>For quotes &amp; enquiries</p>
+      <p style="color:var(--brand);font-weight:600">asgeosolutions@gmail.com</p>
     </a>
+    <div class="cinfo">
+      <span class="ico" style="background:linear-gradient(135deg,var(--accent),var(--accent-600));color:var(--ink-900)" id="ciPin"></span>
+      <h3>Visit the shop</h3>
+      <p>Balaji Market, 1st Floor, 8, Old China Bazar Street, Kolkata 700001</p>
+      <p class="form-note">GSTIN: 19ABPFA8539E1Z0</p>
+    </div>
   </div>
 </div></section>
 
+<!-- Map -->
 <section class="section"><div class="wrap">
   <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
-    <h2 style="font-size:20px;font-weight:600">Visit our shop</h2>
-    <address>Balaji Market, 1st Floor, 8, Old China Bazar Street, Kolkata 700001</address>
-    <span class="form-note">GSTIN: 19ABPFA8539E1Z0</span>
+    <span class="eyebrow">Find us</span>
+    <h2 style="font-size:clamp(22px,3vw,28px)">Old China Bazar Street, Kolkata</h2>
   </div>
-  <div data-picture-slot style="width:100%;aspect-ratio:16/10;border-radius:14px;background:#DCEBF4;display:flex;align-items:center;justify-content:center;color:#34495A;font-size:14px;font-weight:500;overflow:hidden">
-    <iframe title="Map of Old China Bazar Street, Kolkata" style="width:100%;height:100%;border:0;filter:grayscale(.2)" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.openstreetmap.org/export/embed.html?bbox=88.348%2C22.573%2C88.358%2C22.580&layer=mapnik&marker=22.5765,88.353"></iframe>
+  <div style="border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh)">
+    <iframe title="Map of Old China Bazar Street, Kolkata" style="width:100%;height:380px;border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.openstreetmap.org/export/embed.html?bbox=88.348%2C22.573%2C88.358%2C22.580&layer=mapnik&marker=22.5765,88.353"></iframe>
   </div>
 </div></section>
 
+<!-- Message form -->
 <section class="section section--alt"><div class="wrap">
-  <form class="form" id="contactForm" novalidate>
-    <h2 style="font-size:24px;font-weight:700">Send us a message</h2>
-    <div class="field"><label for="n">Your name</label><input id="n" name="name" type="text" autocomplete="name" required></div>
-    <div class="field"><label for="p">Phone</label><input id="p" name="phone" type="tel" autocomplete="tel"></div>
-    <div class="field"><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email"></div>
-    <div class="field"><label for="m">Message</label><textarea id="m" name="message" required></textarea></div>
-    <div id="contactMsg"></div>
-    <button class="btn btn--blue btn--lg" type="submit">Send message</button>
+  <div class="section-head reveal">
+    <span class="eyebrow">Send a message</span>
+    <h2>We'll reply by phone or email</h2>
+    <p class="lead">Tell us what you need — your message goes straight to our team.</p>
+  </div>
+  <form class="form-card reveal" id="contactForm" novalidate style="max-width:680px">
+    <div class="form-grid">
+      <div class="field"><label for="n">Your name <span class="req">*</span></label><input id="n" name="name" type="text" autocomplete="name" placeholder="Full name" required></div>
+      <div class="field"><label for="p">Phone</label><input id="p" name="phone" type="tel" autocomplete="tel" placeholder="Mobile number"></div>
+      <div class="field full"><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field full"><label for="m">Message <span class="req">*</span></label><textarea id="m" name="message" required placeholder="Tell us what instrument, brand or service you need…"></textarea></div>
+    </div>
+    <div id="contactMsg" style="margin-top:16px"></div>
+    <button class="btn btn--blue btn--lg" type="submit" style="margin-top:16px">Send message</button>
   </form>
 </div></section>
 
@@ -66,6 +88,7 @@
 <script src="js/config.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/site.js"></script>
+<script src="js/contact.js"></script>
 <script src="js/forms.js"></script>
 </body>
 </html>

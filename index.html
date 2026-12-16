@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body data-page="home">
@@ -16,87 +16,147 @@
 
 <!-- Hero -->
 <section class="hero">
-  <svg class="rings" viewBox="0 0 390 420" aria-hidden="true">
-    <ellipse cx="300" cy="150" rx="40" ry="26"></ellipse>
-    <ellipse cx="300" cy="150" rx="80" ry="54"></ellipse>
-    <ellipse cx="300" cy="150" rx="125" ry="84"></ellipse>
-    <ellipse cx="300" cy="150" rx="175" ry="116"></ellipse>
-    <ellipse cx="300" cy="150" rx="230" ry="150"></ellipse>
-  </svg>
-  <div class="hero-inner">
-    <span class="eyebrow">Importer &amp; dealer · Kolkata</span>
-    <h1>Survey instruments, GPS and accessories you can rely on</h1>
-    <p>Auto levels, theodolites, prisms, poles, tripods and laser distance meters — with servicing and calibration under one roof.</p>
-    <div class="cta-row">
-      <a class="btn btn--yellow" href="quote.html">Request a Quote</a>
-      <a class="btn btn--outline-dark" href="tel:+918910888750">Call 89108 88750</a>
+  <div class="hero-grid"></div>
+  <div class="wrap hero-inner">
+    <span class="eyebrow">Importer &amp; Dealer · Kolkata</span>
+    <h1>Survey instruments, GPS<br>and accessories <span class="hl">you can rely on</span></h1>
+    <p class="hero-sub">Auto levels, theodolites, prisms, poles, tripods, laser distance meters and more — sourced from leading brands, backed by in-house servicing and calibration.</p>
+    <div class="hero-cta">
+      <a class="btn btn--amber btn--lg" href="quote.html">Request a Quote <span data-cart-count style="display:none"></span></a>
+      <a class="btn btn--outline-dark btn--lg" href="tel:+918910888750">Call 89108 88750</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="n">60<span class="plus">+</span></div><div class="l">Products in catalogue</div></div>
+      <div class="hero-stat"><div class="n">11</div><div class="l">Instrument categories</div></div>
+      <div class="hero-stat"><div class="n">8<span class="plus">+</span></div><div class="l">Brands dealt in</div></div>
+      <div class="hero-stat"><div class="n">2</div><div class="l">Calibration partners</div></div>
     </div>
   </div>
 </section>
 
-<!-- Brands -->
-<section class="section section--alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Brands we deal in</h2>
-    </div>
-    <div class="brands" id="brands"></div>
-  </div>
-</section>
+<!-- Brand marquee -->
+<div class="marquee" aria-label="Brands we deal in">
+  <div class="marquee-track" id="marquee"></div>
+</div>
 
 <!-- Categories -->
 <section class="section">
   <div class="wrap">
-    <div class="section-head">
-      <h2>Our products</h2>
-      <p class="lead">Everything a survey site needs, from instruments to spares.</p>
+    <div class="section-head section-head--center reveal">
+      <span class="eyebrow eyebrow--center">What we supply</span>
+      <h2>Everything a survey site needs</h2>
+      <p class="lead" style="margin-inline:auto">From precision instruments to everyday spares — eleven categories covering the full workflow of levelling, setting-out and GNSS field work.</p>
     </div>
     <div class="cat-grid" id="catGrid"></div>
-    <div style="margin-top:16px">
-      <a class="btn btn--outline btn--block" href="products.html">View all categories</a>
+    <div class="center mt-l reveal">
+      <a class="btn btn--outline btn--lg" href="products.html">Browse the full catalogue</a>
+    </div>
+  </div>
+</section>
+
+<!-- Why choose us -->
+<section class="section section--alt">
+  <div class="wrap">
+    <div class="split">
+      <div class="split-media reveal">
+        <img src="assets/logo-white.png" alt="" style="object-fit:contain;padding:8%;filter:invert(1)" onerror="this.style.display='none'">
+      </div>
+      <div class="reveal">
+        <span class="eyebrow">Why A S Geosolutions</span>
+        <h2 style="font-size:clamp(26px,4vw,38px);margin-top:14px">A single, dependable source for instruments and support</h2>
+        <p class="lead" style="margin-top:14px">We combine an imported catalogue of trusted brands with hands-on servicing, so your equipment stays accurate and on the job.</p>
+        <ul class="feature-list">
+          <li><span class="ico" id="ftrBrands"></span><div><b>Trusted brands, stocked locally</b><p>Geostrong, Sokkia, Bosch, Stanley, Garmin, Leica-compatible spares and more — available off the shelf in Kolkata.</p></div></li>
+          <li><span class="ico" id="ftrService"></span><div><b>Servicing &amp; calibration in-house</b><p>Autolevel, theodolite and total-station servicing and calibration without sending instruments out of town.</p></div></li>
+          <li><span class="ico" id="ftrImport"></span><div><b>Import &amp; supply</b><p>We import and supply instruments, GPS and accessories to surveyors, engineers and contractors across Eastern India.</p></div></li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- Featured products -->
-<section class="section section--alt">
+<section class="section">
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head reveal">
+      <span class="eyebrow">Popular picks</span>
       <h2>Featured instruments</h2>
-      <p class="lead">A few popular picks from our catalogue.</p>
+      <p class="lead">A selection from our catalogue — tap any product to add it to a quote request.</p>
     </div>
     <div class="product-grid" id="featuredGrid"></div>
-    <div style="margin-top:8px">
-      <a class="btn btn--outline btn--block" href="products.html">Browse all products</a>
+    <div class="center mt-l reveal">
+      <a class="btn btn--blue btn--lg" href="products.html">View all products</a>
     </div>
   </div>
 </section>
 
 <!-- Services summary -->
-<section class="section">
+<section class="section section--alt">
   <div class="wrap">
-    <div class="section-head"><h2>Services &amp; support</h2></div>
-    <div class="svc">
-      <div class="svc-card svc-card--dark">
+    <div class="section-head section-head--center reveal">
+      <span class="eyebrow eyebrow--center">Beyond the sale</span>
+      <h2>Services &amp; support</h2>
+    </div>
+    <div class="svc-grid">
+      <div class="svc-card svc-card--feature reveal">
+        <div class="svc-ico" id="svcCalib"></div>
         <h3>Servicing &amp; calibration</h3>
-        <p>Autolevel, theodolite and total station (TS) servicing and calibration.</p>
-        <a class="svc-link" href="services.html">Learn more →</a>
+        <p>Autolevel, theodolite and total-station (TS) servicing and calibration to keep your readings dependable.</p>
+        <ul class="svc-list">
+          <li><span class="tick" id="t1"></span>Compensator &amp; collimation checks</li>
+          <li><span class="tick" id="t2"></span>Total-station axis calibration</li>
+          <li><span class="tick" id="t3"></span>Quick turnaround, on-site support</li>
+        </ul>
+        <a class="btn btn--ghost btn--sm" href="services.html" style="margin-top:22px">Learn more</a>
       </div>
-      <div class="svc-card svc-card--light">
+      <div class="svc-card reveal">
+        <div class="svc-ico" id="svcImport"></div>
         <h3>Import &amp; supply</h3>
         <p>Instruments, GPS and accessories imported and supplied to surveyors, engineers and contractors.</p>
-        <a class="svc-link" href="services.html">Learn more →</a>
+        <ul class="svc-list">
+          <li><span class="tick" id="t4"></span>Sourcing from leading brands</li>
+          <li><span class="tick" id="t5"></span>Bulk &amp; project supply</li>
+          <li><span class="tick" id="t6"></span>Spare-part fulfilment</li>
+        </ul>
+        <a class="btn btn--outline btn--sm" href="services.html" style="margin-top:22px">Learn more</a>
+      </div>
+      <div class="svc-card reveal">
+        <div class="svc-ico" id="svcQuote"></div>
+        <h3>Quote &amp; consult</h3>
+        <p>Tell us what your site needs and we'll put together a tailored quote with the right instruments and accessories.</p>
+        <ul class="svc-list">
+          <li><span class="tick" id="t7"></span>Project-specific recommendations</li>
+          <li><span class="tick" id="t8"></span>Competitive pricing</li>
+          <li><span class="tick" id="t9"></span>Fast response by phone or email</li>
+        </ul>
+        <a class="btn btn--outline btn--sm" href="quote.html" style="margin-top:22px">Request a quote</a>
       </div>
     </div>
   </div>
 </section>
 
+<!-- Stats band -->
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="stat-band reveal">
+      <div class="stat-cell"><div class="n"><span class="accent">60</span>+</div><div class="l">Products across 11 categories</div></div>
+      <div class="stat-cell"><div class="n">8<span class="accent">+</span></div><div class="l">Brands dealt in</div></div>
+      <div class="stat-cell"><div class="n">100<span class="accent">%</span></div><div class="l">In-house calibration support</div></div>
+      <div class="stat-cell"><div class="n">2</div><div class="l">Calibration partners on call</div></div>
+    </div>
+  </div>
+</section>
+
 <!-- Quote CTA -->
-<section style="padding-bottom:36px"><div class="wrap">
-  <div class="cta-banner">
+<section style="padding-bottom:clamp(56px,8vw,104px)"><div class="wrap">
+  <div class="cta-banner reveal">
+    <span class="eyebrow" style="color:var(--accent)">Ready when you are</span>
     <h2>Need a price for an instrument?</h2>
-    <p>Tell us what you need and we will get back to you with a quote.</p>
-    <a class="btn btn--blue" href="quote.html">Request a Quote</a>
+    <p>Tell us what you need — by phone, email or our quote form — and we'll get back to you with pricing and availability.</p>
+    <div class="hero-cta">
+      <a class="btn btn--amber btn--lg" href="quote.html">Request a Quote</a>
+      <a class="btn btn--ghost btn--lg" href="tel:+918910888750">Call 89108 88750</a>
+    </div>
   </div>
 </div></section>
 
