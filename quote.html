@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request a Quote — A S Geosolutions</title>
+<meta name="description" content="Request a quote for survey instruments, GPS and accessories from A S Geosolutions. Tell us what you need and we will get back to you with prices.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="quote">
+<div data-header></div>
+
+<section class="page-head"><div class="wrap">
+  <span class="breadcrumb">Home / Request a Quote</span>
+  <h1>Request a Quote</h1>
+  <p>Tell us what you need. We will get back to you with prices.</p>
+</div></section>
+
+<!-- Success state -->
+<section class="section" id="successView" style="display:none"><div class="wrap">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px 0">
+    <span style="display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--bg-blue)">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0077B6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>
+    </span>
+    <h2 style="font-size:24px;font-weight:700">Request received</h2>
+    <p class="form-note">Thank you. We will contact you on the phone number or email you gave.</p>
+    <a class="btn btn--blue" href="index.html">Back to home</a>
+  </div>
+</div></section>
+
+<!-- Form -->
+<form class="form" id="quoteForm" novalidate style="padding:24px var(--pad) 32px;max-width:var(--maxw);margin:0 auto">
+  <fieldset>
+    <legend>1. Your details</legend>
+    <div class="field"><label for="n">Name</label><input id="n" name="name" type="text" autocomplete="name" required></div>
+    <div class="field"><label for="c">Company (optional)</label><input id="c" name="company" type="text" autocomplete="organization"></div>
+    <div class="field"><label for="p">Phone</label><input id="p" name="phone" type="tel" autocomplete="tel" required></div>
+    <div class="field"><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>2. What do you need?</legend>
+    <div id="lines" style="display:flex;flex-direction:column;gap:10px"></div>
+    <a class="btn btn--outline btn--block" href="products.html">+ Add more products</a>
+    <div class="field" style="margin-top:4px"><label for="m">Anything else we should know?</label><textarea id="m" name="notes" placeholder="Model, brand, quantity, delivery location"></textarea></div>
+  </fieldset>
+
+  <div id="quoteMsg"></div>
+  <button class="btn btn--yellow btn--lg" type="submit">Send request</button>
+</form>
+
+<div data-menu></div>
+<div data-footer></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/site.js"></script>
+<script src="js/forms.js"></script>
+</body>
+</html>

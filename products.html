@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Products — Survey Instruments, GPS & Accessories | A S Geosolutions</title>
+<meta name="description" content="Browse the A S Geosolutions product catalogue: auto levels, theodolites, GPS, prisms, poles, tripods, levelling staffs, batteries, laser distance meters and more.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="products">
+<div data-header></div>
+
+<section class="page-head"><div class="wrap">
+  <span class="breadcrumb">Home / Products</span>
+  <h1>Products</h1>
+  <p>Browse by category and add items to your quote request.</p>
+</div></section>
+
+<section class="product-toolbar"><div class="wrap">
+  <form onsubmit="return false" role="search">
+    <label class="sr-only" for="q">Search products</label>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#4A5F6E" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <input id="q" type="search" placeholder="Search model or brand" autocomplete="off">
+    </div>
+  </form>
+  <div class="chips-row" id="chips"></div>
+</div></section>
+
+<section class="section" style="padding-top:8px"><div class="wrap">
+  <p class="form-note" id="count" style="padding-bottom:8px">Loading products…</p>
+  <div class="product-grid" id="grid"></div>
+</div></section>
+
+<div class="quote-bar">
+  <span class="count"><span data-cart-count>0</span> in your quote</span>
+  <a class="btn btn--yellow" href="quote.html">Request a Quote</a>
+</div>
+
+<div data-menu></div>
+<div data-footer></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/site.js"></script>
+<script src="js/products.js"></script>
+</body>
+</html>

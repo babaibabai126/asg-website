@@ -1,0 +1,15 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Vercel
+.vercel/
+
+# env (config lives in js/config.js; this is only if you later switch to env vars)
+.env
+.env.local
+
+# deps (none today, but ignore if added)
+node_modules/

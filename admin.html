@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Panel — A S Geosolutions</title>
+<meta name="description" content="A S Geosolutions admin panel — manage products, quote requests and messages.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="admin">
+
+<!-- ===== Login screen ===== -->
+<div id="loginView" class="login-screen">
+  <div class="top">
+    <img src="assets/logo-white.png" alt="A S Geosolutions logo">
+    <span class="eyebrow">Admin panel</span>
+  </div>
+  <form class="login-card" id="loginForm" novalidate>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <h1 style="font-size:28px;font-weight:700">Sign in</h1>
+      <p class="form-note">Manage products, quote requests and messages.</p>
+    </div>
+    <div id="loginMsg"></div>
+    <div class="field"><label for="le">Email</label><input id="le" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn--blue btn--block btn--lg" type="submit" id="loginBtn">Sign in</button>
+    <a class="btn btn--ghost btn--block" href="index.html">← Back to website</a>
+    <p class="form-note" style="text-align:center">Create your admin user in Supabase → Authentication → Users.</p>
+  </form>
+</div>
+
+<!-- ===== App shell ===== -->
+<div id="appView" class="admin-shell" style="display:none">
+  <!-- Desktop sidebar -->
+  <aside class="admin-side" id="adminSide">
+    <div class="logo"><img src="assets/logo-white.png" alt="A S Geosolutions"><b>A S Geosolutions</b></div>
+    <a class="nav" data-view="dash" href="#dash"><span class="ico"></span>Dashboard</a>
+    <a class="nav" data-view="products" href="#products"><span class="ico"></span>Products</a>
+    <a class="nav" data-view="quotes" href="#quotes"><span class="ico"></span>Quotes</a>
+    <a class="nav" data-view="messages" href="#messages"><span class="ico"></span>Messages</a>
+    <a class="nav signout" href="#" id="signOut">Sign out</a>
+  </aside>
+
+  <div class="admin-body">
+    <header class="admin-header">
+      <div class="ttl"><img src="assets/logo-white.png" alt="A S Geosolutions"><h1 id="viewTitle">Dashboard</h1></div>
+      <div class="me"><a class="avatar" id="avatar" href="#" title="Sign out">AS</a></div>
+    </header>
+    <main class="admin-main" id="adminMain"></main>
+    <nav class="admin-tabs" id="adminTabs">
+      <a data-view="dash" href="#dash"><span class="ico"></span>Dashboard</a>
+      <a data-view="products" href="#products"><span class="ico"></span>Products</a>
+      <a data-view="quotes" href="#quotes"><span class="ico"></span>Quotes</a>
+      <a data-view="messages" href="#messages"><span class="ico"></span>Messages</a>
+    </nav>
+  </div>
+</div>
+
+<div class="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/site.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
