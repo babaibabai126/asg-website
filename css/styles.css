@@ -110,10 +110,10 @@ p{margin:0}
 }
 .site-header.is-scrolled{box-shadow:var(--sh);background:rgba(246,248,251,.95)}
 .header-row{display:flex;align-items:center;gap:18px;height:74px}
-.brand{display:flex;align-items:center;gap:11px;flex-shrink:0}
-.brand img{height:46px;width:auto}
-.brand-text{display:flex;flex-direction:column;line-height:1.05}
-.brand-text b{font-family:var(--ff-display);font-weight:700;font-size:17px;color:var(--ink-900);letter-spacing:-.01em}
+.brand{display:flex;align-items:center;gap:11px;flex-shrink:1;min-width:0;overflow:hidden}
+.brand img{height:46px;width:auto;flex-shrink:0}
+.brand-text{display:flex;flex-direction:column;line-height:1.05;min-width:0;overflow:hidden}
+.brand-text b{font-family:var(--ff-display);font-weight:700;font-size:17px;color:var(--ink-900);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-text span{font-size:11px;color:var(--slate-500);letter-spacing:.06em;text-transform:uppercase}
 .desktop-nav{display:flex;align-items:center;gap:4px;margin-left:auto}
 .desktop-nav a{
@@ -132,6 +132,10 @@ p{margin:0}
 .desktop-nav a.is-cta::after{display:none}
 .desktop-nav a.is-cta:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(245,166,35,.5)}
 .header-actions{display:flex;align-items:center;gap:10px}
+.admin-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--white);color:var(--ink-800);font-size:13px;font-weight:600;text-decoration:none;transition:border-color .2s, color .2s, background .2s;white-space:nowrap}
+.admin-btn svg{width:17px;height:17px;color:var(--brand)}
+.admin-btn:hover{border-color:var(--brand);color:var(--brand);background:#FFF8EC}
+@media (max-width:560px){.admin-btn span{display:none}.admin-btn{padding:0;width:40px;justify-content:center}}
 .hamburger{display:none;width:44px;height:44px;border-radius:var(--r-sm);align-items:center;justify-content:center;background:var(--white);border:1px solid var(--line)}
 .hamburger:hover{border-color:var(--brand)}
 
@@ -390,7 +394,10 @@ p{margin:0}
 .footer-contact{display:flex;flex-direction:column;gap:12px}
 .footer-contact a,.footer-contact span{font-size:14px;color:#9FB5CC;line-height:1.5}
 .footer-contact a:hover{color:#fff}
-.footer-bottom{margin-top:clamp(36px,5vw,56px);padding-top:24px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:#7B93A4}
+.footer-bottom{margin-top:clamp(36px,5vw,56px);padding-top:24px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:#7B93A4;align-items:center}
+.admin-foot{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:var(--r-sm);border:1px solid rgba(255,255,255,.22);color:#C7D8EA;font-size:13px;font-weight:600;text-decoration:none;transition:border-color .2s, color .2s, background .2s;white-space:nowrap}
+.admin-foot svg{width:16px;height:16px;color:var(--accent)}
+.admin-foot:hover{border-color:#fff;color:#fff;background:rgba(255,255,255,.08)}
 
 /* ---------- Toast ---------- */
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,140%);z-index:200;background:var(--ink-900);color:#fff;padding:14px 22px;border-radius:var(--r-pill);font-size:14.5px;font-weight:500;box-shadow:var(--sh-lg);transition:transform .4s var(--ease-out);max-width:90vw;text-align:center}
@@ -589,6 +596,7 @@ body[data-page="admin"]{background:var(--slate-50)}
 @media (max-width:920px){
   .desktop-nav{display:none}
   .hamburger{display:flex}
+  .header-actions{margin-left:auto;flex-shrink:0}
   .split{grid-template-columns:1fr;gap:32px}
   .split--reverse .split-media{order:0}
   .form-grid{grid-template-columns:1fr}

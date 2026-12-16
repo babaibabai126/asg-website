@@ -30,7 +30,8 @@
     cart:  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/></svg>',
     plus:  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     check: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
-    image: '<svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>'
+    image: '<svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>'
   };
   function el(id) { return document.getElementById(id); }
   function toast(msg, ms) {
@@ -47,6 +48,22 @@
       return CFG.supabaseUrl + "/storage/v1/object/public/" + CFG.storageBucket + "/" + path;
     }
     return path;
+  }
+  // category -> local fallback photo (used when a product has no uploaded image,
+  // works whether or not Supabase is connected). One representative photo per
+  // category, shipped under assets/products/.
+  var CAT_SLUG = {};
+  (CFG.fallbackCategories || []).forEach(function (c) { CAT_SLUG[c.name] = c.slug; });
+  function catImg(category) {
+    if (!category) return "assets/products/accessories.jpg";
+    var slug = CAT_SLUG[category];
+    if (!slug) {
+      var k = Object.keys(CAT_SLUG).filter(function (n) {
+        return n.toLowerCase() === String(category).toLowerCase();
+      })[0];
+      slug = k ? CAT_SLUG[k] : "accessories";
+    }
+    return "assets/products/" + slug + ".jpg";
   }
 
   /* ---------- quote cart (localStorage) ---------- */
@@ -110,7 +127,8 @@
       '<img src="assets/logo.png" alt="' + esc(CO.name) + ' logo">' +
       '<span class="brand-text"><b>' + esc(CO.name) + '</b><span>' + esc(CO.tagline) + '</span></span></a>' +
       '<nav class="desktop-nav" aria-label="Primary">' + nav + "</nav>" +
-      '<div class="header-actions"><button class="hamburger" type="button" aria-label="Open menu" data-menu-open>' +
+      '<div class="header-actions"><a class="admin-btn" href="admin.html" aria-label="Admin panel login">' + ICONS.lock + '<span>Admin</span></a>' +
+      '<button class="hamburger" type="button" aria-label="Open menu" data-menu-open>' +
       '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#0B2536" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div>' +
       "</div></header>";
   }
@@ -129,6 +147,7 @@
       '<div class="menu-cta">' +
       '<a class="btn btn--amber btn--block" href="quote.html">Request a Quote</a>' +
       '<a class="btn btn--outline btn--block" href="tel:' + CO.phone1 + '">' + ICONS.phone + 'Call ' + CO.phone1Label + "</a>" +
+      '<a class="btn btn--ghost btn--block" href="admin.html">' + ICONS.lock + 'Admin Login</a>' +
       '<p class="meta">' + esc(CO.address) + "</p></div></div></div>";
   }
 
@@ -142,8 +161,7 @@
       '<div class="footer-grid">' +
       '<div class="footer-brand"><img src="assets/logo-white.png" alt="' + esc(CO.name) + ' logo">' +
       '<p>Importer &amp; dealer of survey instruments, GPS and accessories — trusted by surveyors, engineers and contractors across Eastern India.</p></div>' +
-      '<div class="footer-col"><h4>Explore</h4>' + links +
-      '<a href="admin.html" style="margin-top:6px;color:#7B93A4">Admin Panel</a></div>' +
+      '<div class="footer-col"><h4>Explore</h4>' + links + '</div>' +
       '<div class="footer-col"><h4>Products</h4>' +
       CFG.fallbackCategories.slice(0, 6).map(function (c) { return '<a href="products.html?cat=' + encodeURIComponent(c.slug) + '">' + esc(c.name) + "</a>"; }).join("") +
       '<a href="products.html">View all →</a></div>' +
@@ -156,6 +174,7 @@
       '</div></div>' +
       '</div>' +
       '<div class="footer-bottom"><span>© ' + year + " " + esc(CO.name) + ". All rights reserved.</span>" +
+      '<a class="admin-foot" href="admin.html">' + ICONS.lock + 'Admin Login</a>' +
       "<span>Survey instruments · GPS · Accessories · Kolkata</span></div>" +
       "</div></footer>";
   }
@@ -206,7 +225,7 @@
 
   /* ---------- public API ---------- */
   window.ASG = {
-    esc: esc, icon: icon, ICONS: ICONS, el: el, toast: toast, imgUrl: imgUrl,
+    esc: esc, icon: icon, ICONS: ICONS, el: el, toast: toast, imgUrl: imgUrl, catImg: catImg,
     getCart: getCart, addToCart: addToCart, removeFromCart: removeFromCart,
     setQty: setQty, clearCart: clearCart, cartCount: cartCount, inCart: inCart,
     fetchCategories: fetchCategories, fetchProducts: fetchProducts,

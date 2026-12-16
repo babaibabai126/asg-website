@@ -101,14 +101,12 @@
     var imgs = [];
     if (p.image_url) imgs.push(p.image_url);
     if (p.images && p.images.length) p.images.forEach(function (i) { if (imgs.indexOf(i) === -1) imgs.push(i); });
-    var mainImg = imgs[0];
-    var gallery = imgs.length
-      ? '<div class="pm-gallery"><div class="pm-main" id="pmMain">' +
-          (mainImg ? '<img src="' + A.esc(A.imgUrl(mainImg)) + '" alt="' + A.esc(p.name) + '">' : '<span class="ph">' + A.ICONS.image + '</span>') +
-        '</div>' + (imgs.length > 1 ? '<div class="pm-thumbs">' + imgs.map(function (i, idx) {
-          return '<div class="pm-thumb ' + (idx === 0 ? "is-active" : "") + '" data-src="' + A.esc(A.imgUrl(i)) + '"><img src="' + A.esc(A.imgUrl(i)) + '" alt=""></div>';
-        }).join("") + '</div>' : '') + '</div>'
-      : '<div class="pm-gallery"><div class="pm-main"><span class="ph">' + A.ICONS.image + '</span></div></div>';
+    var mainImg = imgs.length ? A.imgUrl(imgs[0]) : A.catImg(p.category);
+    var gallery = '<div class="pm-gallery"><div class="pm-main" id="pmMain">' +
+        '<img src="' + A.esc(mainImg) + '" alt="' + A.esc(p.name) + '">' +
+      '</div>' + (imgs.length > 1 ? '<div class="pm-thumbs">' + imgs.map(function (i, idx) {
+        return '<div class="pm-thumb ' + (idx === 0 ? "is-active" : "") + '" data-src="' + A.esc(A.imgUrl(i)) + '"><img src="' + A.esc(A.imgUrl(i)) + '" alt=""></div>';
+      }).join("") + '</div>' : '') + '</div>';
     body.innerHTML = gallery +
       '<div class="dl" style="grid-template-columns:120px 1fr">' +
         '<dt>Category</dt><dd>' + A.esc(p.category) + '</dd>' +

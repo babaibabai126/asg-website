@@ -35,10 +35,11 @@
 
   // ----- product card helper (shared shape) -----
   function productCard(p) {
-    var img = A.imgUrl(p.image_url || (p.images && p.images[0]) || "");
-    var thumb = img
-      ? '<img src="' + A.esc(img) + '" alt="' + A.esc(p.name) + '" loading="lazy">'
-      : '<span class="p-noimg">' + A.ICONS.image + '</span>';
+    var raw = p.image_url || (p.images && p.images[0]) || "";
+    var img = raw ? A.imgUrl(raw) : A.catImg(p.category);
+    var thumb = '<img src="' + A.esc(img) + '" alt="' + A.esc(p.name) + '" loading="lazy" ' +
+      'onerror="this.onerror=null;this.style.display=&#39;none&#39;;this.nextElementSibling.style.display=&#39;&#39;">' +
+      '<span class="p-noimg" style="display:none">' + A.ICONS.image + '</span>';
     return '<article class="product-card reveal">' +
       '<div class="p-thumb">' + (p.brand ? '<span class="p-brand">' + A.esc(p.brand) + '</span>' : '') + thumb + '</div>' +
       '<div class="p-body">' +
