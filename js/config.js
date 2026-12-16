@@ -11,7 +11,7 @@
    ===================================================================== */
 window.ASG_CONFIG = {
   supabaseUrl: "https://xhnvybmvlbvfggljvixx.supabase.co",
-  supabaseAnonKey: "YOUR-SUPABASE-ANON-PUBLIC-KEY",
+  supabaseAnonKey: "sb_publishable_NNGfKcYKfUH9A687kYmBJQ_Z08c_9us",
   storageBucket: "products",
 
   // Company details shown across the site

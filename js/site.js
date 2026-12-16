@@ -108,7 +108,13 @@
         .select("id,name,category,sub_category,brand,description,image_url,images,is_visible,sort_order")
         .eq("is_visible", true).order("sort_order");
       if (opts.category && opts.category !== "All") q = q.eq("category", opts.category);
-      return q.then(function (r) { return r.data || []; });
+      return q.then(function (r) {
+        if (r.data && r.data.length) return r.data;
+        // DB empty or table missing (e.g. schema.sql not yet run) -> sample catalogue
+        var fb = CFG.fallbackProducts || [];
+        if (opts.category && opts.category !== "All") fb = fb.filter(function (p) { return p.category === opts.category; });
+        return fb.slice();
+      });
     }
     // fallback: show sample products before Supabase is connected
     var fb = CFG.fallbackProducts || [];
