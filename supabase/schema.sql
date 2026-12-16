@@ -58,6 +58,21 @@ create table if not exists public.contact_messages (
   created_at timestamptz not null default now()
 );
 
+-- ---------- Grants (table privileges for the API roles) ----------
+-- RLS policies filter which rows a role can see; these grants let the
+-- anon / authenticated roles touch the tables at all. Without them the
+-- REST/PostgREST API returns "permission denied for table <x>".
+grant usage on schema public to anon, authenticated;
+grant select on public.categories to anon, authenticated;
+grant select on public.products   to anon, authenticated;
+grant all   on public.categories to authenticated;
+grant all   on public.products   to authenticated;
+grant insert on public.quote_requests   to anon, authenticated;
+grant select, update on public.quote_requests  to authenticated;
+grant insert on public.contact_messages to anon, authenticated;
+grant select, update on public.contact_messages to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
 -- ---------- Row Level Security ----------
 
 alter table public.categories        enable row level security;
