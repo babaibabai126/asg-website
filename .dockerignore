@@ -3,3 +3,5 @@ data
 supabase
 node_modules
 *.md
+blog-src
+tools

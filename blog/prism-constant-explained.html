@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism constant explained: Leica, Sokkia and Topcon</title>
+<meta name="description" content="Why a prism constant of 0, -30 or +17.5 mm matters, how Leica values differ from other brands, and how to test your prism.">
+<link rel="canonical" href="https://asgeosolutions.com/blog/prism-constant-explained">
+<meta property="og:title" content="Prism constant explained: Leica, Sokkia and Topcon">
+<meta property="og:description" content="Why a prism constant of 0, -30 or +17.5 mm matters, how Leica values differ from other brands, and how to test your prism.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://asgeosolutions.com/blog/prism-constant-explained">
+<meta property="og:image" content="https://asgeosolutions.com/assets/og.jpg">
+<meta name="theme-color" content="#07212e">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Prism constant explained: Leica, Sokkia and Topcon","description":"Why a prism constant of 0, -30 or +17.5 mm matters, how Leica values differ from other brands, and how to test your prism.","image":"https://asgeosolutions.com/assets/photos/gp30.webp","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Organization","name":"A S Geosolutions","url":"https://asgeosolutions.com/","logo":{"@type":"ImageObject","url":"https://asgeosolutions.com/assets/logo.png"}},"publisher":{"@type":"Organization","name":"A S Geosolutions","url":"https://asgeosolutions.com/","logo":{"@type":"ImageObject","url":"https://asgeosolutions.com/assets/logo.png"}},"mainEntityOfPage":"https://asgeosolutions.com/blog/prism-constant-explained","inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://asgeosolutions.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://asgeosolutions.com/blog"},{"@type":"ListItem","position":3,"name":"Prism constant explained: Leica, Sokkia and Topcon","item":"https://asgeosolutions.com/blog/prism-constant-explained"}]}]}</script>
+</head>
+<body data-page="blog">
+<a class="skip" href="/blog/prism-constant-explained#main">Skip to content</a>
+<header data-header></header>
+
+<main id="main">
+<article>
+<header class="page dark posthead"><canvas data-terrain aria-hidden="true"></canvas><div class="wrap">
+  <div class="copy">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a></nav>
+    <h1>Prism constant explained: Leica, Sokkia and Topcon</h1>
+    <p class="lead">24 December 2026, 2 minute read</p>
+  </div>
+  <img class="pic" src="assets/photos/gp30.webp" alt="" width="1000" height="750">
+</div></header>
+<div class="wrap reading">
+<div class="prose">
+<p>A wrong prism constant shifts every distance by the same amount. The survey closes on itself, looks clean, and is still wrong by 30 mm. It is one of the most common faults in total station work, and one of the easiest to avoid.</p>
+<h2>What it is</h2>
+<p>Light travels more slowly through glass than through air, and the centre of the prism is not always exactly over the pole. The prism constant is the correction for both. You enter it in the total station, and it is added to every measured distance.</p>
+<h2>Why Leica looks different</h2>
+<p>Most makers state the constant as an absolute value. A standard Sokkia or Topcon style prism is usually <strong>−30 mm</strong> or <strong>0 mm</strong>, depending on how it sits in its holder.</p>
+<p>Leica counts from its own round prism. That prism is called <strong>0</strong> on a Leica instrument, although its absolute offset is −34.4 mm. So the same glass has two numbers.</p>
+<div class="tablebox" tabindex="0" role="group" aria-label="Table"><table><thead><tr><th scope="col">Prism</th><th scope="col">On a Leica instrument</th><th scope="col">On most other brands</th></tr></thead><tbody><tr><th scope="row">Leica round prism</th><td>0</td><td>−34.4 mm</td></tr><tr><th scope="row">Leica type mini prism</th><td>+17.5 mm</td><td>−16.9 mm</td></tr><tr><th scope="row">−30 mm prism</th><td>+4.4 mm</td><td>−30 mm</td></tr><tr><th scope="row">0 mm prism</th><td>+34.4 mm</td><td>0</td></tr></tbody></table></div>
+<p>The rule is simple: <strong>Leica value = absolute value + 34.4 mm.</strong></p>
+<h2>Mini prisms need extra care</h2>
+<p>Some mini prisms can be turned round in the holder, which changes the constant, for example from 0 to −30 mm. The value is normally marked on the frame. Look at which side is facing you before you start, not after.</p>
+<h2>How to test your prism</h2>
+<p>You need no known baseline, only a flat 60 m stretch.</p>
+<ol><li>Mark three points in a straight line: A, B and C, with B near the middle.</li><li>Set the prism constant in the instrument to 0.</li><li>From A, measure AB and AC.</li><li>Move to B and measure BC.</li><li>Work out AC − (AB + BC). The answer is the constant.</li></ol>
+<p>If AC is 60.030, AB is 30.030 and BC is 30.030, the result is −0.030 m. The prism needs −30 mm. Repeat it two or three times and take the average, because your centring errors are in there too.</p>
+<p>This test finds the prism and instrument constants together, which is what you need on site.</p>
+<h2>Habits that prevent trouble</h2>
+<ul><li>Write the constant on the pole with paint marker.</li><li>Never mix two types of prism on one job without noting where you changed.</li><li>Check the setting every morning. The last user may have changed it.</li><li>Before surveying, measure one distance you know and compare.</li><li>Signs differ between brands. Read the manual of any instrument that is new to you.</li></ul>
+<p>Not sure which prism you own? Bring it with the instrument model name and compare it with a marked one.</p>
+</div>
+<aside class="help"><h2>Need this equipment?</h2><p>We sell prisms and mini prisms in Kolkata, and service survey instruments.</p>
+<a class="btn" href="/products?cat=prisms-miniprisms">See prisms and mini prisms</a><a class="btn red" href="tel:+918910888750">Call 89108 88750</a></aside>
+</div>
+</article>
+<section class="band sky"><div class="wrap"><div class="top"><h2>Read next</h2><a class="link" href="/blog">All articles</a></div><div class="posts">
+<a class="post" href="/blog/reflective-sheet-mini-prism-or-round-prism"><span class="pic"><img src="assets/photos/reflect-sheet.webp" alt="" loading="lazy" width="1000" height="750"></span><h3>Reflective sheet, mini prism or round prism: what to use when</h3><span class="say">When to use reflective stickers, a mini prism or a standard round prism with your total station, with range, accuracy and mounting tips.</span></a>
+<a class="post" href="/blog/how-to-set-up-theodolite-over-a-point"><span class="pic"><img src="assets/photos/tribrach-adapter.webp" alt="" loading="lazy" width="1000" height="750"></span><h3>How to centre and level a theodolite over a point</h3><span class="say">The quick way to centre and level a theodolite or total station over a station mark using the optical plummet and tripod legs.</span></a>
+<a class="post" href="/blog/rebound-hammer-test-concrete"><span class="pic"><img src="assets/photos/hammer-langry.webp" alt="" loading="lazy" width="1000" height="750"></span><h3>Rebound hammer test: how to do it and what it tells you</h3><span class="say">How to use a Schmidt type concrete test hammer correctly, what affects the rebound number, and why it cannot replace a core test.</span></a>
+</div></div></section>
+</main>
+
+<div data-footer></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/supabase-client.js"></script>
+<script defer src="js/photos.js"></script>
+<script defer src="js/site.js"></script>
+<script defer src="js/scene.js"></script>
+</body>
+</html>

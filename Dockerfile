@@ -1,6 +1,7 @@
 FROM node:24-alpine
 WORKDIR /app
-COPY *.html ./
+COPY *.html robots.txt sitemap.xml ./
+COPY blog ./blog
 COPY assets ./assets
 COPY css ./css
 COPY js ./js

@@ -174,7 +174,7 @@ const copyDb = (to) => db.prepare("vacuum into ?").run(to);
 
 /* ---------- http ---------- */
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
-  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".ico": "image/x-icon", ".woff2": "font/woff2" };
+  ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8", ".woff2": "font/woff2" };
 function body(req, max) {
   return new Promise((ok, no) => {
     const parts = []; let size = 0;
@@ -233,17 +233,16 @@ async function api(req, res, name) {
 }
 
 const cache = new Map();
-function sendFile(req, res, file, status, maxAge, url) {
+function sendFile(req, res, file, status, maxAge) {
   let st; try { st = fs.statSync(file); } catch { return false; }
   if (!st.isFile()) return false;
   const ext = path.extname(file).toLowerCase(), type = TYPES[ext]; if (!type) return false;
-  const text = [".html", ".css", ".js", ".svg"].includes(ext);
+  const text = [".html", ".css", ".js", ".svg", ".txt", ".xml"].includes(ext);
   let hit = cache.get(file);
   if (!hit) {
     let data = fs.readFileSync(file);
     if (ext === ".html") data = Buffer.from(String(data)
-      .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/[^"]+/, "/js/own-client.js")
-      .replace("</head>", status === 200 ? `<link rel="canonical" href="${SITE}${url}">\n</head>` : "</head>"));
+      .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/[^"]+/, "/js/own-client.js"));
     hit = { data, tag: '"' + sha(data).slice(0, 20) + '"', gz: text ? zlib.gzipSync(data) : null };
     if (!file.startsWith(UPLOADS)) cache.set(file, hit);
   }
@@ -265,13 +264,21 @@ function page(req, res, url) {
     if (m && sendFile(req, res, path.join(UPLOADS, path.basename(m[1])), 200, 31536000)) return;
   } else if (/^\/(css|js|assets)\/[\w./-]+$/.test(p) && !p.includes("..")) {
     if (sendFile(req, res, path.join(ROOT, p), 200, p.startsWith("/assets/") ? 86400 : 0)) return;
+  } else if (p === "/robots.txt" || p === "/sitemap.xml") {
+    if (sendFile(req, res, path.join(ROOT, p), 200, 0)) return;
+  } else if (/^\/blog(\/|$)/.test(p)) {
+    const m = /^\/blog(?:\/([a-z0-9-]*))?(\.html)?\/?$/.exec(p), name = m && (m[1] || "index"), clean = name === "index" ? "/blog" : "/blog/" + name;
+    if (m && fs.existsSync(path.join(ROOT, "blog", name + ".html"))) {
+      if (p !== clean) { res.writeHead(308, { Location: clean + url.search }); return res.end(); }
+      return sendFile(req, res, path.join(ROOT, "blog", name + ".html"), 200, 0);
+    }
   } else {
     const m = /^\/([a-z]*)(\.html)?\/?$/.exec(p);
     if (m) {
       const name = m[1] || "index", clean = name === "index" ? "/" : "/" + name;
       if (fs.existsSync(path.join(ROOT, name + ".html"))) {
         if (p !== clean) { res.writeHead(308, { Location: clean + url.search }); return res.end(); }
-        return sendFile(req, res, path.join(ROOT, name + ".html"), 200, 0, clean);
+        return sendFile(req, res, path.join(ROOT, name + ".html"), 200, 0);
       }
     }
   }

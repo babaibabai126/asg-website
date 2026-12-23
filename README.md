@@ -172,3 +172,9 @@ git push -u origin main
 
 © A S Geosolutions. Balaji Market, 1st Floor, 8, Old China Bazar Street,
 Kolkata 700001 · GSTIN 19ABPFA8539E1Z0.
+
+## Blog and search engines
+
+Posts are written in `blog-src/*.md`. After a change run `node tools/build-blog.js`; it
+rewrites `blog/*.html` and `sitemap.xml`. The blog is linked from the footer only.
+`robots.txt` points search engines to the sitemap.

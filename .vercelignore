@@ -2,3 +2,5 @@ server
 Dockerfile
 docker-compose.yaml
 .dockerignore
+blog-src
+tools

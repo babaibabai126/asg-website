@@ -180,12 +180,12 @@
     var li = function (href, t) { return '<li><a href="' + href + '">' + esc(t) + "</a></li>"; };
     return '<footer class="foot"><div class="wrap"><div class="cols">' +
       '<div class="wide"><img src="assets/logo-white.png" alt="' + esc(CO.name) + '" width="82" height="74"><p>Survey instruments, GPS and accessories. Sold, serviced and calibrated in Kolkata.</p></div>' +
-      "<div><h2>Site</h2><ul>" + CFG.nav.map(function (n) { return li(n.href, n.label); }).join("") + "</ul></div>" +
+      "<div><h2>Site</h2><ul>" + CFG.nav.map(function (n) { return li(n.href, n.label); }).join("") + li("/blog", "Blog") + "</ul></div>" +
       "<div><h2>Products</h2><ul>" + CFG.fallbackCategories.slice(0, 6).map(function (c) { return li("products.html?cat=" + c.slug, c.name); }).join("") + "</ul></div>" +
       '<div class="wide"><h2>Contact</h2><ul>' +
       CO.partners.map(function (p) { return li("tel:" + p.phone, p.name + ", " + p.label); }).join("") + li("mailto:" + CO.email, CO.email) +
       '</ul><p style="margin-top:6px">' + esc(CO.address) + '</p></div></div>' +
-      '<div class="end"><span>© ' + new Date().getFullYear() + " " + esc(CO.name) + "</span><span>GSTIN " + esc(CO.gstin) + '</span><a href="admin.html" style="padding:0">Staff login</a></div></div></footer>';
+      '<div class="end"><span>© ' + new Date().getFullYear() + " " + esc(CO.name) + "</span><span>GSTIN " + esc(CO.gstin) + '</span><a href="admin.html" style="padding:0">Staff login</a><span>Developed by <a class="by" href="https://www.aarohantechsolutions.in/" target="_blank" rel="noopener">Aarohan Tech Solutions</a></span></div></div></footer>';
   }
   function mountChrome(active) {
     var h = document.querySelector("[data-header]"), f = document.querySelector("[data-footer]");
