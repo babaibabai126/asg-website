@@ -9,11 +9,11 @@ const ROOT = path.join(__dirname, ".."), DATA = process.env.DATA_DIR || path.joi
 const PORT = +process.env.PORT || 3000;
 const SITE = (process.env.SITE_URL || "https://asgeosolutions.com").replace(/\/+$/, "");
 const EMAIL = (process.env.ADMIN_EMAIL || "").trim().toLowerCase(), PASSWORD = process.env.ADMIN_PASSWORD || "";
-const LOGIN_OK = EMAIL && PASSWORD.length >= 10;
+const LOGIN_OK = EMAIL && PASSWORD.length >= 8;
 const UPLOADS = path.join(DATA, "uploads"), BACKUPS = path.join(DATA, "backups");
 const PHOTO_URL = "/storage/v1/object/public/products/";
 fs.mkdirSync(UPLOADS, { recursive: true }); fs.mkdirSync(BACKUPS, { recursive: true });
-if (!LOGIN_OK) console.error("Admin login is off: set ADMIN_EMAIL and an ADMIN_PASSWORD of at least 10 characters.");
+if (!LOGIN_OK) console.error("Admin login is off: set ADMIN_EMAIL and an ADMIN_PASSWORD of at least 8 characters.");
 
 /* ---------- database ---------- */
 const db = new DatabaseSync(path.join(DATA, "asg.db"));
@@ -212,7 +212,7 @@ async function api(req, res, name) {
   let q; try { q = JSON.parse(await body(req, 1e5)); } catch (e) { throw e.status ? e : new Bad(400, "Bad request"); }
   if (!q || typeof q !== "object") throw new Bad(400, "Bad request");
   if (name === "login") {
-    if (!LOGIN_OK) throw new Bad(503, "Login is not set up. Set ADMIN_EMAIL and an ADMIN_PASSWORD of at least 10 characters in Coolify, then redeploy.");
+    if (!LOGIN_OK) throw new Bad(503, "Login is not set up. Set ADMIN_EMAIL and an ADMIN_PASSWORD of at least 8 characters in Coolify, then redeploy.");
     if (used("login " + ip(req), 10, 15, false)) throw new Bad(429, "Too many attempts. Try again in 15 minutes.");
     const good = [same(String(q.email || "").trim().toLowerCase(), EMAIL), same(String(q.password || ""), PASSWORD)].every(Boolean);
     if (!good) { used("login " + ip(req), 10, 15); throw new Bad(401, "Wrong email or password"); }
