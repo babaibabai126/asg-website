@@ -25,7 +25,7 @@
     featured.innerHTML = own.concat(products).filter(function (p) {
       if (seen[p.category]) return false;
       return (seen[p.category] = true);
-    }).slice(0, 8).map(A.productCard).join("");
+    }).slice(0, 8).map(function (p) { return A.productCard(p); }).join("");
   }
 
   // show the built-in list at once, then swap in the database rows

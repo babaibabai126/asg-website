@@ -13,3 +13,6 @@ Thumbs.db
 
 # deps (none today, but ignore if added)
 node_modules/
+
+# local database when running server/server.js
+data/

@@ -117,12 +117,27 @@
       (KIND[pic.kind] ? '<span class="tag">' + KIND[pic.kind] + "</span>" : "");
   }
   function addLabel(on) { return on ? "In your quote" : "Add to quote"; }
-  function productCard(p) {
+  // One comparable figure per product, read from its name or description.
+  var SPEC = {
+    "Levels & Theodolites": [/(\d+)x magnification/i, "description", "x", "magnification"],
+    "Laser Distance Meters": [/([\d.]+) m\b/, "name", " m", "range"],
+    "Levelling Staffs": [/^([\d.]+) m\b/, "name", " m", "tall"],
+    "Poles & Bipods": [/^([\d.]+) m\b/, "name", " m", "long"]
+  };
+  function spec(p) {
+    var s = SPEC[p.category], m = s && String(p[s[1]] || "").match(s[0]);
+    return m ? { value: +m[1], text: m[1] + s[2], label: s[3] } : null;
+  }
+  // opts.lead: the large dark card; opts.max: the longest bar in this group
+  function productCard(p, opts) {
+    opts = opts && typeof opts === "object" ? opts : {};
+    var sp = opts.max ? spec(p) : null;
     var on = inCart(p.name);
     var meta = [p.brand === "ASG" ? "" : p.brand, p.sub_category].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(", ");
-    return '<article class="card"><div class="pic">' + pictureHtml(p) + "</div>" +
+    return '<article class="card' + (opts.lead ? " lead-card" : "") + '"><div class="pic">' + pictureHtml(p) + '<span class="scan"></span></div>' +
       '<h3><a href="products.html?item=' + encodeURIComponent(p.id) + '" data-open="' + esc(p.id) + '">' + esc(p.name) + "</a></h3>" +
       '<p class="meta">' + esc(meta || p.category) + "</p>" +
+      (sp ? '<p class="spec"><b>' + sp.text + "</b> " + sp.label + '<i style="--w:' + Math.round(sp.value / opts.max * 100) + '%"></i></p>' : "") +
       '<p class="desc">' + esc(p.description) + "</p>" +
       '<button type="button" class="add' + (on ? " on" : "") + '" data-add="' + esc(p.name) + '" data-cat="' + esc(p.category) + '" aria-pressed="' + on + '">' + addLabel(on) + "</button></article>";
   }
@@ -192,7 +207,7 @@
   /* ---------- public API ---------- */
   window.ASG = {
     esc: esc, icon: icon, ICONS: ICONS, el: el, toast: toast, imgUrl: imgUrl,
-    pictureHtml: pictureHtml, picture: picture, photos: photos, productCard: productCard,
+    spec: spec, pictureHtml: pictureHtml, picture: picture, photos: photos, productCard: productCard,
     getCart: getCart, addToCart: addToCart, removeFromCart: removeFromCart,
     setQty: setQty, clearCart: clearCart, cartCount: cartCount, inCart: inCart,
     fetchCategories: fetchCategories, fetchProducts: fetchProducts,

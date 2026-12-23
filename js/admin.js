@@ -204,7 +204,7 @@
       .then(function (r) {
         var rq = el("recentQuotes");
         if (r.error || !(r.data || []).length) { rq.innerHTML = '<div class="empty"><p>No quote enquiries yet.</p></div>'; return; }
-        rq.innerHTML = quoteTable(r.data, true);
+        rq.innerHTML = '<div class="data-table-wrap" style="overflow-x:auto"><table class="data-table"><tbody>' + quoteTable(r.data, true) + "</tbody></table></div>";
         wireQuoteRow(rq);
       });
   }
@@ -224,7 +224,7 @@
       '</tr></thead><tbody id="pbody"></tbody></table></div></div>';
     el("addProd2").addEventListener("click", function () { openProductModal(null); });
     el("ps").addEventListener("input", function () { prodState.q = el("ps").value; renderPlist(); });
-    el("pc").addEventListener("change", function () { prodState.cat = el("pc").value; renderPlist(); });
+    el("pc").addEventListener("change", function () { prodState.cat = el("pc").selectedIndex ? el("pc").value : "All"; renderPlist(); });
     window.sb.from("categories").select("name").order("sort_order").then(function (r) {
       prodState.cats = (r.data || []).map(function (c) { return c.name; });
       el("pc").innerHTML = '<option>All categories</option>' + prodState.cats.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
@@ -374,7 +374,7 @@
       var path = "products/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
       window.sb.storage.from(BUCKET).upload(path, f, { upsert: false }).then(function (r) {
         if (r.error) { A.toast("Upload failed: " + r.error.message); }
-        else { editImages.push(CFG.supabaseUrl + "/storage/v1/object/public/" + BUCKET + "/" + path); renderThumbs(); }
+        else { editImages.push(CFG.supabaseUrl + "/storage/v1/object/public/" + BUCKET + "/" + ((r.data && r.data.path) || path)); renderThumbs(); }
         if (++done === ok.length) A.toast(ok.length + " photo(s) added");
       });
     });

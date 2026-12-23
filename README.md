@@ -9,6 +9,26 @@ client — no build step — and deploys to **Vercel** straight from GitHub.
 
 ---
 
+## Run it on your own server (Coolify)
+
+`server/server.js` serves the site, the admin API and a SQLite database from one
+container. Supabase is not needed there: the server swaps the Supabase library for
+`server/own-client.js`, which offers the same calls. On Vercel nothing changes.
+
+1. DNS: point `asgeosolutions.com` and `www` (A records) at the server's IP.
+2. Coolify: **+ New**, this repository, branch `main`, build pack **Docker Compose**,
+   location `/docker-compose.yaml`.
+3. **Environment Variables**: `ADMIN_PASSWORD` (10 characters or more). `ADMIN_EMAIL`
+   and `SITE_URL` have defaults.
+4. **Domains**: service `web`, `https://asgeosolutions.com:3000` and
+   `https://www.asgeosolutions.com:3000`. 3000 is the port inside the container.
+5. Deploy, then sign in at `/admin`.
+
+The first start creates the database with all categories and products. Database,
+photos and 14 daily backups are in the `asg-data` volume. **Download backup** in the
+admin panel saves the database (not the photos) to your computer.
+Locally: `ADMIN_EMAIL=me@example.com ADMIN_PASSWORD=at-least-10 node server/server.js` (Node 24).
+
 ## Pages
 
 | Route | File | Purpose |

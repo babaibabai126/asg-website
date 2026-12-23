@@ -22,7 +22,7 @@
   var FRAG = "#version 300 es\nprecision highp float;in float h;in float d;in vec2 w;uniform float t;out vec4 o;" +
     "float l(float x,float k){float f=fwidth(x);return 1.-smoothstep(0.,1.,abs(fract(x-.5)-.5)/max(f,1e-4)/k);}" +
     "void main(){float e=h/2.2;vec3 low=vec3(.012,.10,.15),hi=vec3(.0,.42,.62);vec3 c=mix(low,hi,smoothstep(.15,.95,e));" +
-    "c+=vec3(.25,.75,.95)*l(h*9.,1.1)*.38;c+=vec3(.55,.92,1.)*l(h*9./5.,1.6)*.5;" +
+    "c+=vec3(.25,.75,.95)*l(h*6.,1.)*.20;c+=vec3(.55,.92,1.)*l(h*6./4.,1.3)*.30;" +
     "float s=abs(w.y-t*.22-mod(t*.9,11.)+.6);c+=vec3(1.,.72,.08)*(exp(-s*26.)*.9+exp(-s*3.)*.12);" +
     "float f=exp(-max(d-2.,0.)*.27);o=vec4(c*f,f*.96);}";
   document.querySelectorAll("canvas[data-terrain]").forEach(function (cv) {
@@ -74,14 +74,15 @@
     var ring = root.querySelector(".ring"), items = [].slice.call(ring.children), n = items.length;
     var name = root.querySelector("[data-name]"), link = root.querySelector("[data-link]");
     var pos = 0, goal = 0, front = -1, last = 0, held = false, tx = 0, ty = 0, x = 0, y = 0;
+    // One product in front, its neighbours small and faint at the edges.
     function paint() {
-      var small = window.innerWidth < 941;               // blur is too slow on phones
-      var R = ring.clientWidth * .40;
+      var W = ring.clientWidth;
       items.forEach(function (el, i) {
-        var a = (i - pos) / n * Math.PI * 2, c = (Math.cos(a) + 1) / 2;
-        el.style.transform = "translate(-50%,-50%) translate3d(" + (Math.sin(a) * R) + "px,0," + ((c - 1) * R * 2.1) + "px) rotateY(" + (Math.sin(a) * -34 + x * 9 * c) + "deg) rotateX(" + (-y * 6 * c) + "deg)";
-        el.style.opacity = Math.max(0, Math.min(1, c * 1.5 - .12)); el.style.zIndex = Math.round(c * 100);
-        el.style.filter = c > .97 || small ? "none" : "blur(" + ((1 - c) * 5).toFixed(1) + "px) brightness(" + (.45 + c * .55).toFixed(2) + ")";
+        var d = ((i - pos) % n + n) % n; if (d > n / 2) d -= n;
+        var far = Math.abs(d), near = Math.max(0, 1 - far);
+        el.style.transform = "translate(-50%,-50%) translateX(" + (d * W * .47) + "px) scale(" + (1 / (1 + far * 1.9)).toFixed(3) + ") rotateY(" + (Math.max(-1, Math.min(1, d)) * -38 + x * 10 * near) + "deg) rotateX(" + (-y * 7 * near) + "deg)";
+        el.style.opacity = Math.max(0, 1 - far * .68).toFixed(3); el.style.zIndex = 100 - Math.round(far * 10);
+        el.style.visibility = far > 1.45 ? "hidden" : "visible";
       });
       var f = ((Math.round(pos) % n) + n) % n;
       if (f !== front) {
@@ -126,8 +127,8 @@
   /* ---------- tiles tilt toward the pointer ---------- */
   if (!still && window.matchMedia("(hover: hover)").matches) {
     document.addEventListener("pointermove", function (e) {
-      var el = e.target.closest && e.target.closest(".tile,.card .pic,.card");
-      if (el && el.classList.contains("card")) el = el.querySelector(".pic");
+      var el = e.target.closest && e.target.closest(".tile,.card");
+      if (el && el.classList.contains("card")) el = el.classList.contains("lead-card") ? null : el.querySelector(".pic");
       document.querySelectorAll(".tilting").forEach(function (o) { if (o !== el) { o.classList.remove("tilting"); o.style.removeProperty("--rx"); o.style.removeProperty("--ry"); } });
       if (!el) return;
       var b = el.getBoundingClientRect(), u = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)), v = Math.max(0, Math.min(1, (e.clientY - b.top) / b.height));

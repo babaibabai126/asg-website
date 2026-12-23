@@ -1,0 +1,22 @@
+# Coolify: New resource > this repository > build pack "Docker Compose".
+# The database and uploaded photos live in the asg-data volume and survive redeploys.
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-asgeosolutions@gmail.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      SITE_URL: ${SITE_URL:-https://asgeosolutions.com}
+    expose:
+      - "3000"
+    volumes:
+      - asg-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+volumes:
+  asg-data:
