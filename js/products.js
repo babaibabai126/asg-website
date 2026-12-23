@@ -60,9 +60,9 @@
   function open(id) {
     var p = products.filter(function (p) { return String(p.id) === String(id); })[0];
     if (!p) return;
-    var ph = A.photos(p), art = A.artFor(p.category, p.sub_category), on = A.inCart(p.name);
+    var ph = A.photos(p), on = A.inCart(p.name);
     var row = function (k, v) { return v ? "<dt>" + k + "</dt><dd>" + A.esc(v) + "</dd>" : ""; };
-    dialog.innerHTML = '<div class="detail"><div class="shot"><img src="' + A.esc(ph[0] || art) + '" data-art="' + art + '" alt="">' +
+    dialog.innerHTML = '<div class="detail"><div class="shot"><div class="pic">' + A.pictureHtml(p) + "</div>" +
       (ph.length > 1 ? '<div class="thumbs">' + ph.map(function (u, i) {
         return '<button type="button" data-src="' + A.esc(u) + '" aria-label="Photo ' + (i + 1) + '" aria-pressed="' + !i + '"><img src="' + A.esc(u) + '" alt=""></button>';
       }).join("") + "</div>" : "") +
@@ -76,10 +76,12 @@
   dialog.addEventListener("click", function (e) {
     if (e.target === dialog || e.target.closest("[data-close]")) { dialog.close(); return; }
     var t = e.target.closest("[data-src]"); if (!t) return;
-    dialog.querySelector(".shot>img").src = t.getAttribute("data-src");
+    dialog.querySelector(".shot .pic img").src = t.getAttribute("data-src");
     dialog.querySelectorAll("[data-src]").forEach(function (n) { n.setAttribute("aria-pressed", n === t); });
   });
 
+  // show the built-in list at once, then swap in the database rows
+  cats = window.ASG_CONFIG.fallbackCategories; products = window.ASG_CONFIG.fallbackProducts; render();
   Promise.all([A.fetchCategories(), A.fetchProducts()]).then(function (r) {
     cats = r[0]; products = r[1]; render();
     if (url.get("item")) open(url.get("item"));

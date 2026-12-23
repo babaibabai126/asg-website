@@ -49,21 +49,6 @@
     }
     return path;
   }
-  // Drawing used when a product has no uploaded photo. A sub-category that looks
-  // different from the rest of its category gets its own drawing.
-  var ART = {
-    "levels & theodolites": "level", "gps handheld": "gps", "prisms & miniprisms": "prism",
-    "reflectors": "reflector", "poles & bipods": "pole", "tripods": "tripod",
-    "levelling staffs": "staff", "batteries & chargers": "battery",
-    "laser distance meters": "laser", "test hammer": "hammer", "accessories": "tribrach",
-    "digital theodolite": "theodolite", "mini prism": "miniprism", "bipods": "bipod",
-    "chargers": "charger", "adapter": "adapter", "box": "box", "rodometer": "wheel"
-  };
-  function artFor(category, sub) {
-    var k = ART[String(sub || "").toLowerCase()] || ART[String(category || "").toLowerCase()] || "box";
-    return "assets/art/" + k + ".svg";
-  }
-
   /* ---------- quote cart (localStorage) ---------- */
   var CART_KEY = "asg_cart";
   function getCart() { try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch (e) { return []; } }
@@ -119,12 +104,23 @@
     (p.images || []).forEach(function (i) { if (i && list.indexOf(i) === -1) list.push(i); });
     return list.map(imgUrl);
   }
+  // the picture to show for a product: an uploaded photo, or one from js/photos.js
+  function picture(p) {
+    var ph = photos(p)[0];
+    return ph ? { src: ph, kind: "photo" } : window.ASG_PICTURE(p);
+  }
+  var KIND = { similar: "Similar model", render: "3D view", none: "Photo on request" };
+  function pictureHtml(p) {
+    var pic = picture(p), own = window.ASG_PICTURE(p);
+    return '<img class="' + pic.kind + '" src="' + esc(pic.src) + '" alt="" loading="lazy" width="1000" height="750"' +
+      (photos(p)[0] ? ' data-spare="' + own.src + '" data-kind="' + own.kind + '"' : "") + ">" +
+      (KIND[pic.kind] ? '<span class="tag">' + KIND[pic.kind] + "</span>" : "");
+  }
   function addLabel(on) { return on ? "In your quote" : "Add to quote"; }
   function productCard(p) {
-    var ph = photos(p)[0], art = artFor(p.category, p.sub_category), on = inCart(p.name);
+    var on = inCart(p.name);
     var meta = [p.brand === "ASG" ? "" : p.brand, p.sub_category].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(", ");
-    return '<article class="card"><div class="pic"><img src="' + esc(ph || art) + '" alt="" loading="lazy"' +
-      (ph ? ' data-art="' + art + '"' : ' class="art"') + "></div>" +
+    return '<article class="card"><div class="pic">' + pictureHtml(p) + "</div>" +
       '<h3><a href="products.html?item=' + encodeURIComponent(p.id) + '" data-open="' + esc(p.id) + '">' + esc(p.name) + "</a></h3>" +
       '<p class="meta">' + esc(meta || p.category) + "</p>" +
       '<p class="desc">' + esc(p.description) + "</p>" +
@@ -141,10 +137,10 @@
       n.classList.toggle("on", on); n.setAttribute("aria-pressed", on); n.textContent = addLabel(on);
     });
   });
-  // an uploaded photo that fails to load falls back to the drawing
+  // an uploaded photo that fails to load falls back to the built-in picture
   document.addEventListener("error", function (e) {
-    var a = e.target.getAttribute && e.target.getAttribute("data-art");
-    if (a) { e.target.removeAttribute("data-art"); e.target.className = "art"; e.target.src = a; }
+    var t = e.target, a = t.getAttribute && t.getAttribute("data-spare");
+    if (a) { t.removeAttribute("data-spare"); t.className = t.getAttribute("data-kind"); t.src = a; }
   }, true);
 
   /* ---------- header, menu, footer ---------- */
@@ -196,7 +192,7 @@
   /* ---------- public API ---------- */
   window.ASG = {
     esc: esc, icon: icon, ICONS: ICONS, el: el, toast: toast, imgUrl: imgUrl,
-    artFor: artFor, photos: photos, productCard: productCard,
+    pictureHtml: pictureHtml, picture: picture, photos: photos, productCard: productCard,
     getCart: getCart, addToCart: addToCart, removeFromCart: removeFromCart,
     setQty: setQty, clearCart: clearCart, cartCount: cartCount, inCart: inCart,
     fetchCategories: fetchCategories, fetchProducts: fetchProducts,

@@ -8,7 +8,7 @@
 <meta property="og:title" content="Products: A S Geosolutions, Kolkata">
 <meta property="og:description" content="Search auto levels, theodolites, GPS handhelds, prisms, poles, tripods, staffs, batteries, laser meters and test hammers, and request a quote.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#009fe3">
+<meta name="theme-color" content="#07212e">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,12 +20,12 @@
 <header data-header></header>
 
 <main id="main">
-<section class="page short"><div class="wrap">
-  <div class="copy blue">
+<section class="page dark short"><canvas data-terrain aria-hidden="true"></canvas><div class="wrap">
+  <div class="copy">
     <h1>Product catalogue</h1>
     <p class="lead">Add items to your quote and send them to us in one go.</p>
   </div>
-  <img class="pic" src="assets/art/theodolite.svg" alt="" width="400" height="300">
+  <img class="pic" src="assets/photos/theodolite.webp" alt="" width="1000" height="750">
 </div></section>
 
 <section class="band" style="padding-top:clamp(20px,3vw,44px)"><div class="wrap shop">
@@ -36,7 +36,7 @@
   <div>
     <div class="bar2"><h2 id="heading">All products</h2><p id="count" role="status">Loading products</p></div>
     <div class="grid" id="grid"></div>
-    <p class="note" style="margin-top:34px">Drawings show the type of instrument, not the exact model. Ask us for photos of any item.</p>
+    <p class="note" style="margin-top:34px">Items marked "3D view" or "Similar model" do not show the exact product. Ask us for photos of any item.</p>
   </div>
 </div></section>
 
@@ -51,7 +51,9 @@
 <script defer src="js/config.js"></script>
 <script defer src="js/catalogue.js"></script>
 <script defer src="js/supabase-client.js"></script>
+<script defer src="js/photos.js"></script>
 <script defer src="js/site.js"></script>
+<script defer src="js/scene.js"></script>
 <script defer src="js/products.js"></script>
 </body>
 </html>

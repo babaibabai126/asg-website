@@ -17,10 +17,17 @@
     var id = "drift" + i;
     root.className = "drift";
     root.innerHTML = '<svg viewBox="-170 -170 340 340" role="img" aria-label="View through the eyepiece of a level: cross-hair on a levelling staff">' +
-      '<defs><clipPath id="' + id + '"><circle r="148"/></clipPath></defs><circle r="168" fill="#000"/><circle r="156" fill="#1d4152"/>' +
-      '<g clip-path="url(#' + id + ')"><rect x="-150" y="-150" width="300" height="300" fill="#8fd6f3"/><path d="M-150 70Q0 40 150 76V150H-150Z" fill="#dc9320"/>' +
-      '<g data-staff>' + staff() + '<path d="M-74 0H74" stroke="#009fe3" stroke-width="5"/></g>' +
-      '<path d="M-150 0H150M0-150V150M-26-62H26M-26 62H26" stroke="#07212e" stroke-width="2"/></g></svg>' +
+      '<defs><clipPath id="' + id + '"><circle r="148"/></clipPath>' +
+      '<linearGradient id="' + id + 'b" x2="0" y2="1"><stop stop-color="#c9dbe2"/><stop offset=".45" stop-color="#e6ebe6"/><stop offset=".6" stop-color="#9aa58c"/><stop offset="1" stop-color="#4f5a45"/></linearGradient>' +
+      '<radialGradient id="' + id + 'v"><stop offset=".62" stop-opacity="0"/><stop offset=".9" stop-opacity=".45"/><stop offset="1" stop-opacity=".95"/></radialGradient>' +
+      '<linearGradient id="' + id + 'r" x2="1" y2="1"><stop stop-color="#5c6a72"/><stop offset=".4" stop-color="#0c1216"/><stop offset=".7" stop-color="#0c1216"/><stop offset="1" stop-color="#46535a"/></linearGradient>' +
+      '<linearGradient id="' + id + 's"><stop stop-opacity=".28"/><stop offset=".18" stop-opacity="0"/><stop offset=".8" stop-opacity="0"/><stop offset="1" stop-opacity=".34"/></linearGradient>' +
+      '<filter id="' + id + 'f" x="-20%" width="140%"><feGaussianBlur stdDeviation="9"/></filter></defs>' +
+      '<circle r="169" fill="url(#' + id + 'r)"/><circle r="154" fill="#05090b"/>' +
+      '<g clip-path="url(#' + id + ')"><rect x="-150" y="-150" width="300" height="300" fill="url(#' + id + 'b)"/>' +
+      '<g filter="url(#' + id + 'f)" opacity=".75"><path d="M-160 34q24-52 60-20t52-6V60H-160Z" fill="#5d6f55"/><path d="M60 40V-34h42V-8h58V44Z" fill="#8f9698"/><rect x="118" y="-60" width="16" height="60" fill="#7b8385"/></g>' +
+      '<g data-staff>' + staff() + '<rect x="-52" y="-900" width="104" height="1800" fill="url(#' + id + 's)"/><path d="M-74 0H74" stroke="#009fe3" stroke-width="5"/></g>' +
+      '<path d="M-150 0H150M0-150V150M-26-62H26M-26 62H26" stroke="#07212e" stroke-width="1.6"/><circle r="149" fill="url(#' + id + 'v)"/></g></svg>' +
       '<div><output></output><p class="note">error in the reading</p>' +
       '<label for="' + id + 't">Tilt <b data-t></b></label><input id="' + id + 't" type="range" min="0" max="60" value="30">' +
       '<label for="' + id + 'd">Distance to staff <b data-d></b></label><input id="' + id + 'd" type="range" min="10" max="100" step="5" value="60">' +

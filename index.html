@@ -8,7 +8,7 @@
 <meta property="og:title" content="A S Geosolutions: survey instruments in Kolkata">
 <meta property="og:description" content="Auto levels, theodolites, GPS, prisms, tripods, staffs and laser meters in Kolkata. Importer and dealer, with servicing and calibration.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#009fe3">
+<meta name="theme-color" content="#07212e">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,13 +20,18 @@
 <header data-header></header>
 
 <main id="main">
-<section class="hero">
-  <div class="wrap"><div class="copy">
-    <h1>Survey instruments, sold and serviced in Kolkata</h1>
-    <p class="lead">Auto levels, theodolites, GPS, prisms, tripods and staffs from makers such as Sokkia, Bosch, Garmin and Stanley. We also service and calibrate the instrument you already own.</p>
-    <div class="row"><a class="btn" href="products.html">See the catalogue</a><a class="btn white" href="quote.html">Request a quote</a></div>
-  </div></div>
-  <img class="scene" src="assets/art/hero.svg" width="1600" height="720" alt="An auto level on a tripod sighting a levelling staff held by a surveyor, with Howrah Bridge behind">
+<section class="hero dark"><canvas data-terrain aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="copy">
+      <h1>Survey instruments, sold and serviced in Kolkata</h1>
+      <p class="lead">Auto levels, theodolites, GPS, prisms, tripods and staffs from makers such as Sokkia, Bosch, Garmin and Stanley. We also service and calibrate the instrument you already own.</p>
+      <div class="row"><a class="btn gold" href="products.html">See the catalogue</a><a class="btn line" href="quote.html">Request a quote</a></div>
+    </div>
+    <div class="stage" data-stage>
+      <div class="ring"><a href="products.html?q=Xplorer" data-title="Xplorer XAL32 auto level"><img src="assets/photos/xplorer-xal32.webp" alt="Xplorer XAL32 auto level" width="1000" height="750"><i style="background-image:url(assets/photos/xplorer-xal32.webp)"></i></a><a href="products.html?q=GeoMarq" data-title="GeoMarq 2 digital theodolite"><img src="assets/photos/theodolite.webp" alt="GeoMarq 2 digital theodolite" width="1000" height="750" loading=lazy><i style="background-image:url(assets/photos/theodolite.webp)"></i></a><a href="products.html?q=Stanley" data-title="Stanley laser distance meter"><img src="assets/photos/stanley-laser.webp" alt="Stanley laser distance meter" width="1000" height="750" loading=lazy><i style="background-image:url(assets/photos/stanley-laser.webp)"></i></a><a href="products.html?q=GP30" data-title="GP30 circular prism"><img src="assets/photos/gp30.webp" alt="GP30 circular prism" width="1000" height="750" loading=lazy><i style="background-image:url(assets/photos/gp30.webp)"></i></a><a href="products.html?q=DS24" data-title="Geostrong DS24 auto level"><img src="assets/photos/geostrong-ds24.webp" alt="Geostrong DS24 auto level" width="1000" height="750" loading=lazy><i style="background-image:url(assets/photos/geostrong-ds24.webp)"></i></a><a href="products.html?q=eTrex+22x" data-title="Garmin eTrex 22x"><img src="assets/photos/etrex-22x.webp" alt="Garmin eTrex 22x" width="1000" height="750" loading=lazy><i style="background-image:url(assets/photos/etrex-22x.webp)"></i></a><a href="products.html?q=Tribrach" data-title="Tribrach adapter set for Leica"><img src="assets/photos/tribrach-adapter-leica.webp" alt="Tribrach adapter set for Leica" width="1000" height="750" loading=lazy><i style="background-image:url(assets/photos/tribrach-adapter-leica.webp)"></i></a></div>
+      <div class="ctl"><button type="button" data-prev aria-label="Previous product"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><a data-link href="products.html" data-name></a><button type="button" data-next aria-label="Next product"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </div>
+  </div>
 </section>
 
 <section class="brands" aria-label="Brands we deal in"><div class="wrap"><ul id="brands"></ul></div></section>
@@ -68,7 +73,9 @@
 <script defer src="js/config.js"></script>
 <script defer src="js/catalogue.js"></script>
 <script defer src="js/supabase-client.js"></script>
+<script defer src="js/photos.js"></script>
 <script defer src="js/site.js"></script>
+<script defer src="js/scene.js"></script>
 <script defer src="js/drift.js"></script>
 <script defer src="js/home.js"></script>
 </body>

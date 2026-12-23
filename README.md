@@ -39,7 +39,7 @@ Clean URLs (`/about` etc.) are handled by `vercel.json`.
 2. Open the **SQL Editor** and run the whole file [`supabase/schema.sql`](supabase/schema.sql).
    This creates the `categories`, `products`, `quote_requests` and
    `contact_messages` tables, enables **Row Level Security**, creates a public
-   `products` storage bucket, and **seeds all 11 categories and 60 products**
+   `products` storage bucket, and **seeds all 11 categories and 61 products**
    from your catalogue so the site is populated immediately.
 3. Create your admin login: **Authentication → Users → Add user**, enter an
    email + password, and tick **Auto Confirm User**. That account signs in at
@@ -122,12 +122,15 @@ asg-website/
 │   ├── supabase-client.js   ← creates the Supabase client
 │   ├── site.js              ← header/footer/menu, cart, data helpers
 │   ├── catalogue.js         ← offline copy of the seeded products
+│   ├── photos.js            ← which picture belongs to which product
+│   ├── scene.js             ← 3D terrain, product stage, tripod turntable, tilt
 │   ├── drift.js             ← calibration demo (home + servicing)
 │   ├── home.js  products.js  forms.js
 │   └── admin.js             ← admin SPA (auth, CRUD, quotes, messages)
 ├── assets/  logo.png  logo-white.png  favicon.svg
-├── assets/art/              ← drawings: hero scene + one per instrument type
+├── assets/photos/           ← product photos (background removed) and 3D renders
 ├── supabase/schema.sql      ← run this in the Supabase SQL editor
+├── supabase/update-2026-12.sql ← run once if the database was set up earlier
 ├── vercel.json
 └── README.md
 ```

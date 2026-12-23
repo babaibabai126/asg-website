@@ -248,7 +248,7 @@
     var body = el("pbody");
     if (!list.length) { body.innerHTML = '<tr><td colspan="5"><div class="empty">' + svg(P.image, 48) + '<p>No products yet. Click <b>Add product</b> to create your first.</p></div></td></tr>'; return; }
     body.innerHTML = list.map(function (p) {
-      var img = A.imgUrl(p.image_url || (p.images && p.images[0]));
+      var pic = A.picture(p), img = pic.kind === "photo" ? pic.src : "";
       var thumb = img ? '<img class="tbl-thumb" src="' + esc(img) + '" alt="">' : '<span class="tbl-thumb-ph">' + svg(P.image, 22) + '</span>';
       var vis = p.is_visible ? '<span class="pill pill--visible">Visible</span>' : '<span class="pill pill--hidden">Hidden</span>';
       return '<tr>' +
