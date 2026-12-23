@@ -1,5 +1,5 @@
 /* =====================================================================
-   A S Geosolutions — shared site helpers (v2 design system)
+   A S Geosolutions — shared site helpers
    Renders header / footer / mobile menu, manages the quote cart in
    localStorage, and exposes data helpers (Supabase + static fallback).
    Public API on window.ASG is kept stable for the page scripts.
@@ -43,27 +43,25 @@
   // public URL for a stored product image (storage path or full URL)
   function imgUrl(path) {
     if (!path) return "";
-    if (/^https?:\/\//i.test(path) || path.charAt(0) === "data:") return path;
+    if (/^https?:\/\//i.test(path) || path.indexOf("data:") === 0) return path;
     if (window.sbReady && window.sbReady()) {
       return CFG.supabaseUrl + "/storage/v1/object/public/" + CFG.storageBucket + "/" + path;
     }
     return path;
   }
-  // category -> local fallback photo (used when a product has no uploaded image,
-  // works whether or not Supabase is connected). One representative photo per
-  // category, shipped under assets/products/.
-  var CAT_SLUG = {};
-  (CFG.fallbackCategories || []).forEach(function (c) { CAT_SLUG[c.name] = c.slug; });
-  function catImg(category) {
-    if (!category) return "assets/products/accessories.jpg";
-    var slug = CAT_SLUG[category];
-    if (!slug) {
-      var k = Object.keys(CAT_SLUG).filter(function (n) {
-        return n.toLowerCase() === String(category).toLowerCase();
-      })[0];
-      slug = k ? CAT_SLUG[k] : "accessories";
-    }
-    return "assets/products/" + slug + ".jpg";
+  // Drawing used when a product has no uploaded photo. A sub-category that looks
+  // different from the rest of its category gets its own drawing.
+  var ART = {
+    "levels & theodolites": "level", "gps handheld": "gps", "prisms & miniprisms": "prism",
+    "reflectors": "reflector", "poles & bipods": "pole", "tripods": "tripod",
+    "levelling staffs": "staff", "batteries & chargers": "battery",
+    "laser distance meters": "laser", "test hammer": "hammer", "accessories": "tribrach",
+    "digital theodolite": "theodolite", "mini prism": "miniprism", "bipods": "bipod",
+    "chargers": "charger", "adapter": "adapter", "box": "box", "rodometer": "wheel"
+  };
+  function artFor(category, sub) {
+    var k = ART[String(sub || "").toLowerCase()] || ART[String(category || "").toLowerCase()] || "box";
+    return "assets/art/" + k + ".svg";
   }
 
   /* ---------- quote cart (localStorage) ---------- */
@@ -87,151 +85,118 @@
   }
   function clearCart() { localStorage.removeItem(CART_KEY); bumpCartBadge(); }
   function bumpCartBadge() {
-    document.querySelectorAll("[data-cart-count]").forEach(function (n) { n.textContent = cartCount(); });
+    document.querySelectorAll("[data-cart-count]").forEach(function (n) { n.textContent = cartCount(); n.hidden = !cartCount(); });
+    var dock = el("dock"); if (dock) dock.classList.toggle("show", cartCount() > 0);
   }
 
   /* ---------- data helpers (Supabase with fallback) ---------- */
+  // Resolve to the query's rows, or to the fallback on error, no rows, or 6s of silence.
+  function rowsOr(query, fallback) {
+    var late = new Promise(function (ok) { setTimeout(function () { ok(fallback); }, 6000); });
+    var rows = Promise.resolve(query).then(function (r) {
+      return (r.data && r.data.length) ? r.data : fallback;
+    }, function () { return fallback; });
+    return Promise.race([rows, late]);
+  }
   function fetchCategories() {
-    if (window.sbReady && window.sbReady()) {
-      return window.sb.from("categories")
-        .select("name,slug,icon_path,sort_order,is_visible")
-        .eq("is_visible", true).order("sort_order").then(function (r) {
-          return (r.data && r.data.length) ? r.data : CFG.fallbackCategories.slice();
-        });
-    }
-    return Promise.resolve(CFG.fallbackCategories.slice());
+    var fb = CFG.fallbackCategories.slice();
+    if (!window.sbReady || !window.sbReady()) return Promise.resolve(fb);
+    return rowsOr(window.sb.from("categories")
+      .select("name,slug,icon_path,sort_order,is_visible")
+      .eq("is_visible", true).order("sort_order"), fb);
   }
-  function fetchProducts(opts) {
-    opts = opts || {};
-    if (window.sbReady && window.sbReady()) {
-      var q = window.sb.from("products")
-        .select("id,name,category,sub_category,brand,description,image_url,images,is_visible,sort_order")
-        .eq("is_visible", true).order("sort_order");
-      if (opts.category && opts.category !== "All") q = q.eq("category", opts.category);
-      return q.then(function (r) {
-        if (r.data && r.data.length) return r.data;
-        // DB empty or table missing (e.g. schema.sql not yet run) -> sample catalogue
-        var fb = CFG.fallbackProducts || [];
-        if (opts.category && opts.category !== "All") fb = fb.filter(function (p) { return p.category === opts.category; });
-        return fb.slice();
-      });
-    }
-    // fallback: show sample products before Supabase is connected
-    var fb = CFG.fallbackProducts || [];
-    if (opts.category && opts.category !== "All") fb = fb.filter(function (p) { return p.category === opts.category; });
-    return Promise.resolve(fb.slice());
+  function fetchProducts() {
+    var fb = (CFG.fallbackProducts || []).slice();
+    if (!window.sbReady || !window.sbReady()) return Promise.resolve(fb);
+    return rowsOr(window.sb.from("products")
+      .select("id,name,category,sub_category,brand,description,image_url,images,is_visible,sort_order")
+      .eq("is_visible", true).order("sort_order"), fb);
   }
 
-  /* ---------- header ---------- */
-  function header(activeKey) {
-    var nav = CFG.nav.map(function (n) {
-      var cls = (n.key === activeKey ? "is-active" : "") + (n.cta ? " is-cta" : "");
-      return '<a class="' + cls.trim() + '" href="' + n.href + '">' + esc(n.label) + "</a>";
+  /* ---------- product card (home + catalogue) ---------- */
+  function photos(p) {
+    var list = p.image_url ? [p.image_url] : [];
+    (p.images || []).forEach(function (i) { if (i && list.indexOf(i) === -1) list.push(i); });
+    return list.map(imgUrl);
+  }
+  function addLabel(on) { return on ? "In your quote" : "Add to quote"; }
+  function productCard(p) {
+    var ph = photos(p)[0], art = artFor(p.category, p.sub_category), on = inCart(p.name);
+    var meta = [p.brand === "ASG" ? "" : p.brand, p.sub_category].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(", ");
+    return '<article class="card"><div class="pic"><img src="' + esc(ph || art) + '" alt="" loading="lazy"' +
+      (ph ? ' data-art="' + art + '"' : ' class="art"') + "></div>" +
+      '<h3><a href="products.html?item=' + encodeURIComponent(p.id) + '" data-open="' + esc(p.id) + '">' + esc(p.name) + "</a></h3>" +
+      '<p class="meta">' + esc(meta || p.category) + "</p>" +
+      '<p class="desc">' + esc(p.description) + "</p>" +
+      '<button type="button" class="add' + (on ? " on" : "") + '" data-add="' + esc(p.name) + '" data-cat="' + esc(p.category) + '" aria-pressed="' + on + '">' + addLabel(on) + "</button></article>";
+  }
+  // one listener for every "Add to quote" button; a second press removes the item
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-add]"); if (!b) return;
+    var name = b.getAttribute("data-add");
+    if (inCart(name)) { removeFromCart(name); toast(esc(name) + " removed from your quote"); }
+    else addToCart({ name: name, category: b.getAttribute("data-cat") });
+    document.querySelectorAll("[data-add]").forEach(function (n) {
+      var on = inCart(n.getAttribute("data-add"));
+      n.classList.toggle("on", on); n.setAttribute("aria-pressed", on); n.textContent = addLabel(on);
+    });
+  });
+  // an uploaded photo that fails to load falls back to the drawing
+  document.addEventListener("error", function (e) {
+    var a = e.target.getAttribute && e.target.getAttribute("data-art");
+    if (a) { e.target.removeAttribute("data-art"); e.target.className = "art"; e.target.src = a; }
+  }, true);
+
+  /* ---------- header, menu, footer ---------- */
+  function navLinks(active, cta) {
+    return CFG.nav.filter(function (n) { return cta || !n.cta; }).map(function (n) {
+      return '<a href="' + n.href + '"' + (n.key === active ? ' aria-current="page"' : "") + ">" + esc(n.label) +
+        (n.cta ? ' <span class="count" data-cart-count></span>' : "") + "</a>";
     }).join("");
-    return '<header class="site-header"><div class="wrap header-row">' +
-      '<a class="brand" href="index.html" aria-label="' + esc(CO.name) + ' home">' +
-      '<img src="assets/logo.png" alt="' + esc(CO.name) + ' logo">' +
-      '<span class="brand-text"><b>' + esc(CO.name) + '</b><span>' + esc(CO.tagline) + '</span></span></a>' +
-      '<nav class="desktop-nav" aria-label="Primary">' + nav + "</nav>" +
-      '<div class="header-actions"><a class="admin-btn" href="admin.html" aria-label="Admin panel login">' + ICONS.lock + '<span>Admin</span></a>' +
-      '<button class="hamburger" type="button" aria-label="Open menu" data-menu-open>' +
-      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#0B2536" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div>' +
-      "</div></header>";
   }
-
-  /* ---------- mobile menu overlay ---------- */
-  function menuOverlay(activeKey) {
-    var links = CFG.nav.map(function (n) {
-      var chev = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#94A6B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>';
-      return '<a href="' + n.href + '" ' + (n.key === activeKey ? 'style="color:var(--brand)"' : "") + ">" + esc(n.label) + chev + "</a>";
-    }).join("");
-    return '<div class="menu-overlay" id="menuOverlay" aria-hidden="true"><div class="menu-panel">' +
-      '<div class="mh"><a href="index.html" aria-label="' + esc(CO.name) + ' home"><img src="assets/logo.png" alt="' + esc(CO.name) + ' logo"></a>' +
-      '<button class="close" type="button" aria-label="Close menu" data-menu-close>' +
-      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#0B2536" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></div>' +
-      "<nav aria-label=\"Main\">" + links + "</nav>" +
-      '<div class="menu-cta">' +
-      '<a class="btn btn--amber btn--block" href="quote.html">Request a Quote</a>' +
-      '<a class="btn btn--outline btn--block" href="tel:' + CO.phone1 + '">' + ICONS.phone + 'Call ' + CO.phone1Label + "</a>" +
-      '<a class="btn btn--ghost btn--block" href="admin.html">' + ICONS.lock + 'Admin Login</a>' +
-      '<p class="meta">' + esc(CO.address) + "</p></div></div></div>";
+  function header(active) {
+    return '<div class="wrap bar"><a class="logo" href="index.html"><img src="assets/logo.png" alt="" width="53" height="48">' +
+      "<span>" + esc(CO.name) + "<small>Importer and dealer, Kolkata</small></span></a>" +
+      '<nav class="nav" aria-label="Main">' + navLinks(active) + "</nav>" +
+      '<a class="btn" href="quote.html">Request a quote <span class="count" data-cart-count></span></a>' +
+      '<a class="sq" href="tel:' + CO.phone1 + '" aria-label="Call ' + CO.phone1Label + '">' + ICONS.phone.replace(/18/g, "24") + "</a>" +
+      '<button class="sq" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-menu-toggle>' +
+      '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>' +
+      '<div class="menu" id="menu"><div class="wrap"><nav aria-label="Mobile">' + navLinks(active, true) + "</nav>" +
+      '<div class="row"><a class="btn red" href="tel:' + CO.phone1 + '">Call ' + CO.phone1Label + '</a><a class="btn line" href="tel:' + CO.phone2 + '">Call ' + CO.phone2Label + "</a></div></div></div>";
   }
-
-  /* ---------- footer ---------- */
   function footer() {
-    var year = new Date().getFullYear();
-    var links = CFG.nav.filter(function (n) { return !n.cta; }).map(function (n) {
-      return '<a href="' + n.href + '">' + esc(n.label) + "</a>";
-    }).join("");
-    return '<footer class="site-footer"><div class="wrap">' +
-      '<div class="footer-grid">' +
-      '<div class="footer-brand"><img src="assets/logo-white.png" alt="' + esc(CO.name) + ' logo">' +
-      '<p>Importer &amp; dealer of survey instruments, GPS and accessories — trusted by surveyors, engineers and contractors across Eastern India.</p></div>' +
-      '<div class="footer-col"><h4>Explore</h4>' + links + '</div>' +
-      '<div class="footer-col"><h4>Products</h4>' +
-      CFG.fallbackCategories.slice(0, 6).map(function (c) { return '<a href="products.html?cat=' + encodeURIComponent(c.slug) + '">' + esc(c.name) + "</a>"; }).join("") +
-      '<a href="products.html">View all →</a></div>' +
-      '<div class="footer-col"><h4>Get in touch</h4><div class="footer-contact">' +
-      '<a href="tel:' + CO.phone1 + '">' + ICONS.phone + ' Jayanta De — ' + CO.phone1Label + '</a>' +
-      '<a href="tel:' + CO.phone2 + '">' + ICONS.phone + ' Shreyashi Biswas — ' + CO.phone2Label + '</a>' +
-      '<a href="mailto:' + CO.email + '">' + ICONS.mail + ' ' + CO.email + '</a>' +
-      '<span>' + ICONS.pin + ' ' + esc(CO.address) + '</span>' +
-      '<span style="color:#7B93A4">GSTIN: ' + esc(CO.gstin) + '</span>' +
-      '</div></div>' +
-      '</div>' +
-      '<div class="footer-bottom"><span>© ' + year + " " + esc(CO.name) + ". All rights reserved.</span>" +
-      '<a class="admin-foot" href="admin.html">' + ICONS.lock + 'Admin Login</a>' +
-      "<span>Survey instruments · GPS · Accessories · Kolkata</span></div>" +
-      "</div></footer>";
+    var li = function (href, t) { return '<li><a href="' + href + '">' + esc(t) + "</a></li>"; };
+    return '<footer class="foot"><div class="wrap"><div class="cols">' +
+      '<div class="wide"><img src="assets/logo-white.png" alt="' + esc(CO.name) + '" width="82" height="74"><p>Survey instruments, GPS and accessories. Sold, serviced and calibrated in Kolkata.</p></div>' +
+      "<div><h2>Site</h2><ul>" + CFG.nav.map(function (n) { return li(n.href, n.label); }).join("") + "</ul></div>" +
+      "<div><h2>Products</h2><ul>" + CFG.fallbackCategories.slice(0, 6).map(function (c) { return li("products.html?cat=" + c.slug, c.name); }).join("") + "</ul></div>" +
+      '<div class="wide"><h2>Contact</h2><ul>' +
+      CO.partners.map(function (p) { return li("tel:" + p.phone, p.name + ", " + p.label); }).join("") + li("mailto:" + CO.email, CO.email) +
+      '</ul><p style="margin-top:6px">' + esc(CO.address) + '</p></div></div>' +
+      '<div class="end"><span>© ' + new Date().getFullYear() + " " + esc(CO.name) + "</span><span>GSTIN " + esc(CO.gstin) + '</span><a href="admin.html" style="padding:0">Staff login</a></div></div></footer>';
   }
-
-  /* ---------- mount + wire menu + scroll header + reveal ---------- */
-  function mountChrome(activeKey) {
-    var h = document.querySelector("[data-header]"); if (h) h.innerHTML = header(activeKey);
-    var m = document.querySelector("[data-menu]"); if (m) m.innerHTML = menuOverlay(activeKey);
-    var f = document.querySelector("[data-footer]"); if (f) f.innerHTML = footer();
-    document.querySelectorAll("[data-menu-open]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var ov = el("menuOverlay"); if (ov) { ov.classList.add("open"); ov.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; }
-      });
-    });
-    document.querySelectorAll("[data-menu-close]").forEach(function (b) { b.addEventListener("click", closeMenu); });
-    document.addEventListener("click", function (e) {
-      var ov = el("menuOverlay");
-      if (ov && ov.classList.contains("open") && e.target === ov) closeMenu();
-    });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
-    // sticky header shadow on scroll
-    var hdr = document.querySelector(".site-header");
-    if (hdr) {
-      var onScroll = function () { hdr.classList.toggle("is-scrolled", window.scrollY > 8); };
-      onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
+  function mountChrome(active) {
+    var h = document.querySelector("[data-header]"), f = document.querySelector("[data-footer]");
+    if (h) h.innerHTML = header(active);
+    if (f) f.innerHTML = footer();
+    var btn = document.querySelector("[data-menu-toggle]"), menu = el("menu");
+    function set(open) {
+      menu.classList.toggle("open", open); btn.setAttribute("aria-expanded", open);
+      document.body.style.overflow = open ? "hidden" : "";
     }
-    // reveal-on-scroll
-    revealInit();
+    if (btn) {
+      btn.addEventListener("click", function () { set(!menu.classList.contains("open")); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menu.classList.contains("open")) { set(false); btn.focus(); } });
+      window.matchMedia("(min-width:1181px)").addEventListener("change", function (m) { if (m.matches) set(false); });
+    }
     bumpCartBadge();
-  }
-  function closeMenu() {
-    var ov = el("menuOverlay");
-    if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; }
-  }
-  // reveal observer
-  function revealInit() {
-    if (!("IntersectionObserver" in window)) {
-      document.querySelectorAll(".reveal").forEach(function (n) { n.classList.add("in"); });
-      return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    document.querySelectorAll(".reveal").forEach(function (n) { io.observe(n); });
   }
 
   /* ---------- public API ---------- */
   window.ASG = {
-    esc: esc, icon: icon, ICONS: ICONS, el: el, toast: toast, imgUrl: imgUrl, catImg: catImg,
+    esc: esc, icon: icon, ICONS: ICONS, el: el, toast: toast, imgUrl: imgUrl,
+    artFor: artFor, photos: photos, productCard: productCard,
     getCart: getCart, addToCart: addToCart, removeFromCart: removeFromCart,
     setQty: setQty, clearCart: clearCart, cartCount: cartCount, inCart: inCart,
     fetchCategories: fetchCategories, fetchProducts: fetchProducts,
@@ -242,6 +207,5 @@
   document.addEventListener("DOMContentLoaded", function () {
     var key = document.body.getAttribute("data-page") || "";
     if (document.querySelector("[data-header]")) ASG.mountChrome(key);
-    else revealInit();
   });
 })();

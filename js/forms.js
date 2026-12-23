@@ -13,7 +13,7 @@
     var box = A.el("lines"); if (!box) return;
     var cart = A.getCart();
     if (!cart.length) {
-      box.innerHTML = '<p class="form-note" style="padding:14px;border:1px dashed var(--border2);border-radius:12px;background:#F7FAFC">No products added yet. Browse the catalogue and tap “Add to quote”, or just describe what you need below.</p>';
+      box.innerHTML = '<p>Nothing added yet. Pick instruments from the catalogue, or just describe what you need in the form.</p>';
       return;
     }
     box.innerHTML = cart.map(function (l, i) {
@@ -21,9 +21,9 @@
         '<div class="info"><span class="nm">' + A.esc(l.name) + "</span>" +
         '<span class="ct">' + A.esc(l.category || "") + "</span></div>" +
         '<div class="qty">' +
-        '<button type="button" aria-label="Decrease" data-dec="' + i + '">−</button>' +
+        '<button type="button" aria-label="One less ' + A.esc(l.name) + '" data-dec="' + i + '">−</button>' +
         '<span class="v">' + l.qty + "</span>" +
-        '<button type="button" aria-label="Increase" data-inc="' + i + '">+</button>' +
+        '<button type="button" aria-label="One more ' + A.esc(l.name) + '" data-inc="' + i + '">+</button>' +
         "</div></div>";
     }).join("");
     box.querySelectorAll("[data-dec]").forEach(function (b) {
@@ -53,15 +53,15 @@
       var phone = cf.querySelector("#p").value.trim();
       var email = cf.querySelector("#e").value.trim();
       var message = cf.querySelector("#m").value.trim();
-      if (!name || !message) { msg("contactMsg", "Please add your name and a message."); return; }
-      if (!window.sbReady()) { msg("contactMsg", "This form needs the site backend (Supabase) to be configured. See js/config.js."); return; }
+      if (!name || !message || !(phone || email)) { msg("contactMsg", "Please add your name, a message, and a phone number or email so we can reply."); return; }
+      if (!window.sbReady()) { msg("contactMsg", "The form is not working right now. Please call 89108 88750 or email asgeosolutions@gmail.com."); return; }
       var btn = cf.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Sending…";
       window.sb.from("contact_messages").insert({ name: name, phone: phone, email: email, message: message })
         .then(function (r) {
           btn.disabled = false; btn.textContent = "Send message";
-          if (r.error) { msg("contactMsg", "Could not send: " + r.error.message); return; }
+          if (r.error) { msg("contactMsg", "Your message was not sent. Please try again, or call 89108 88750."); return; }
           cf.reset();
-          msg("contactMsg", "Thank you — your message has been sent. We will be in touch shortly.", "ok");
+          msg("contactMsg", "Your message has been sent. We will call or email you back.", "ok");
         });
     });
   }
@@ -78,7 +78,7 @@
       var email = qf.querySelector("#e").value.trim();
       var notes = qf.querySelector("#m").value.trim();
       if (!name || !phone) { msg("quoteMsg", "Please add your name and phone number."); return; }
-      if (!window.sbReady()) { msg("quoteMsg", "This form needs the site backend (Supabase) to be configured. See js/config.js."); return; }
+      if (!window.sbReady()) { msg("quoteMsg", "The form is not working right now. Please call 89108 88750 or email asgeosolutions@gmail.com."); return; }
       var items = A.getCart();
       var btn = qf.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Sending…";
       window.sb.from("quote_requests").insert({
@@ -86,7 +86,7 @@
         items: items, notes: notes, status: "New"
       }).then(function (r) {
         btn.disabled = false; btn.textContent = "Send request";
-        if (r.error) { msg("quoteMsg", "Could not send: " + r.error.message); return; }
+        if (r.error) { msg("quoteMsg", "Your message was not sent. Please try again, or call 89108 88750."); return; }
         A.clearCart();
         var qf = A.el("quoteForm"); if (qf) qf.style.display = "none";
         var qs = A.el("quoteSection"); if (qs) qs.style.display = "none";

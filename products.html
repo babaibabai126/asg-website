@@ -3,66 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Products — Survey Instruments, GPS & Accessories | A S Geosolutions</title>
-<meta name="description" content="Browse the A S Geosolutions product catalogue: auto levels, theodolites, GPS, prisms, poles, tripods, levelling staffs, batteries, laser distance meters and more.">
+<title>Products: A S Geosolutions, Kolkata</title>
+<meta name="description" content="Search auto levels, theodolites, GPS handhelds, prisms, poles, tripods, staffs, batteries, laser meters and test hammers, and request a quote.">
+<meta property="og:title" content="Products: A S Geosolutions, Kolkata">
+<meta property="og:description" content="Search auto levels, theodolites, GPS handhelds, prisms, poles, tripods, staffs, batteries, laser meters and test hammers, and request a quote.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#009fe3">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body data-page="products">
-<div data-header></div>
+<a class="skip" href="#main">Skip to content</a>
+<header data-header></header>
 
-<section class="page-hero">
-  <div class="wrap">
-    <span class="breadcrumb"><a href="index.html">Home</a> / Products</span>
-    <h1>Product Catalogue</h1>
-    <p class="lead">Browse by category, search by model or brand, and add items to your quote request. Tap any product for details.</p>
+<main id="main">
+<section class="page short"><div class="wrap">
+  <div class="copy blue">
+    <h1>Product catalogue</h1>
+    <p class="lead">Add items to your quote and send them to us in one go.</p>
   </div>
-</section>
-
-<div class="cat-toolbar">
-  <div class="wrap">
-    <div class="search-input">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-      <input id="q" type="search" placeholder="Search model or brand…" autocomplete="off">
-    </div>
-    <div class="chips" id="chips"></div>
-  </div>
-</div>
-
-<section class="section" style="padding-top:clamp(28px,4vw,40px)"><div class="wrap">
-  <p class="form-note" id="count" style="margin-bottom:18px">Loading products…</p>
-  <div class="product-grid" id="grid"></div>
+  <img class="pic" src="assets/art/theodolite.svg" alt="" width="400" height="300">
 </div></section>
 
-<div class="quote-fab" id="quoteFab">
-  <span class="count"><b data-cart-count>0</b> item(s) in your quote request</span>
-  <a class="btn btn--amber btn--sm" href="quote.html">Request a Quote</a>
-</div>
-
-<!-- product detail modal -->
-<div class="modal" id="pModal" aria-hidden="true">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h2 id="pmTitle">Product</h2>
-      <button class="icon-btn" type="button" aria-label="Close" data-pm-close>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"></path></svg>
-      </button>
-    </div>
-    <div class="modal-body" id="pmBody"></div>
-    <div class="modal-foot" id="pmFoot"></div>
+<section class="band" style="padding-top:clamp(20px,3vw,44px)"><div class="wrap shop">
+  <div class="side">
+    <div class="find"><input id="q" type="search" aria-label="Search model or brand" placeholder="Search model or brand" autocomplete="off"></div>
+    <div class="cats" id="cats" role="group" aria-label="Category"></div>
   </div>
-</div>
+  <div>
+    <div class="bar2"><h2 id="heading">All products</h2><p id="count" role="status">Loading products</p></div>
+    <div class="grid" id="grid"></div>
+    <p class="note" style="margin-top:34px">Drawings show the type of instrument, not the exact model. Ask us for photos of any item.</p>
+  </div>
+</div></section>
 
-<div data-menu></div>
+<div class="dock" id="dock"><span><b data-cart-count></b> in your quote</span><a class="btn gold" href="quote.html">Review and send</a></div>
+
+<dialog id="detail" aria-labelledby="dTitle"></dialog>
+</main>
+
 <div data-footer></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/config.js"></script>
-<script src="js/supabase-client.js"></script>
-<script src="js/site.js"></script>
-<script src="js/home.js"></script>
-<script src="js/products.js"></script>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/catalogue.js"></script>
+<script defer src="js/supabase-client.js"></script>
+<script defer src="js/site.js"></script>
+<script defer src="js/products.js"></script>
 </body>
 </html>

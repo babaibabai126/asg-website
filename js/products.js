@@ -1,169 +1,87 @@
-/* Products page: category chips + search + product grid + detail modal + quote fab. */
+/* Catalogue: search, category filter, product detail. State lives in the URL. */
 (function () {
-  var A = window.ASG, CFG = window.ASG_CONFIG;
-  var cardFn = (window.ASG_Home && window.ASG_Home.productCard) || null;
-  var state = { cat: "All", q: "" };
-  var ALL = [], CATS = [];
+  var A = window.ASG;
+  var url = new URLSearchParams(location.search);
+  var cat = url.get("cat") || "", query = url.get("q") || "";   // cat is a slug
+  var products = [], cats = [];
+  var input = A.el("q"), grid = A.el("grid"), dialog = A.el("detail");
+  input.value = query;
 
-  // preselect category from URL (?cat=levels-theodolites or raw name)
-  var p = new URLSearchParams(location.search);
-  if (p.get("cat")) state.cat = decodeURIComponent(p.get("cat"));
-
-  function loadCats() {
-    return A.fetchCategories().then(function (c) { CATS = (c && c.length) ? c : CFG.fallbackCategories; });
+  function catName() {
+    var c = cats.filter(function (c) { return c.slug === cat || c.name === cat; })[0];
+    return c ? c.name : "";
   }
-  function loadProducts() {
-    var cnt = A.el("count"); if (cnt) cnt.textContent = "Loading products…";
-    return A.fetchProducts().then(function (items) { ALL = items || []; });
+  function matches() {
+    var words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    return products.filter(function (p) {
+      var text = [p.name, p.brand, p.sub_category, p.category, p.description].join(" ").toLowerCase();
+      return words.every(function (w) { return text.indexOf(w) !== -1; });
+    });
   }
-
-  function renderChips() {
-    // map slugs to names so a URL ?cat=slug still highlights the right chip
-    var bySlug = {}; CATS.forEach(function (c) { bySlug[c.slug] = c.name; });
-    if (bySlug[state.cat]) state.cat = bySlug[state.cat];
-    var labels = ["All"].concat(CATS.map(function (c) { return c.name; }));
-    var wrap = A.el("chips"); if (!wrap) return;
-    wrap.innerHTML = labels.map(function (l) {
-      var on = l === state.cat;
-      return '<button class="chip ' + (on ? "is-active" : "") + '" data-cat="' + A.esc(l) + '">' + A.esc(l) + '</button>';
+  function render() {
+    var found = matches(), name = catName();
+    var list = name ? found.filter(function (p) { return p.category === name; }) : found;
+    var button = function (slug, label, n) {
+      return '<button type="button" data-slug="' + A.esc(slug) + '" aria-pressed="' + (label === (name || "All products")) + '">' + A.esc(label) + " <small>" + n + "</small></button>";
+    };
+    var box = A.el("cats"), left = box.scrollLeft;
+    box.innerHTML = button("", "All products", found.length) + cats.map(function (c) {
+      return button(c.slug, c.name, found.filter(function (p) { return p.category === c.name; }).length);
     }).join("");
-    wrap.querySelectorAll("[data-cat]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        state.cat = b.getAttribute("data-cat");
-        renderChips(); renderGrid();
-      });
-    });
+    box.scrollLeft = left;
+    A.el("heading").textContent = name || "All products";
+    A.el("count").textContent = list.length + (list.length === 1 ? " product" : " products") + (query ? ' for "' + query + '"' : "");
+    grid.innerHTML = list.map(A.productCard).join("") ||
+      '<div class="empty"><h3>Nothing matches</h3><p>We may still be able to get it. Tell us the model.</p>' +
+      '<button type="button" class="btn line" data-clear>Clear search</button> <a class="btn" href="quote.html">Ask for it</a></div>';
+  }
+  function save() {
+    var u = new URLSearchParams();
+    if (cat) u.set("cat", cat);
+    if (query) u.set("q", query);
+    history.replaceState(null, "", location.pathname + (u.toString() ? "?" + u : ""));
   }
 
-  function filtered() {
-    var q = state.q.trim().toLowerCase();
-    return ALL.filter(function (p) {
-      if (state.cat !== "All" && p.category !== state.cat) return false;
-      if (!q) return true;
-      return [p.name, p.brand, p.sub_category, p.category].filter(Boolean).join(" ").toLowerCase().indexOf(q) !== -1;
-    });
-  }
-
-  function renderGrid() {
-    var g = A.el("grid"), cnt = A.el("count"); if (!g) return;
-    if (!ALL.length) {
-      if (cnt) cnt.textContent = "";
-      g.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M21 15l-5-5L5 21"/></svg><h3>No products yet</h3><p>Our catalogue will appear here once products are published from the admin panel.</p><p style="margin-top:14px"><a class="btn btn--outline" href="quote.html">Request a quote instead</a></p></div>';
-      return;
-    }
-    var list = filtered();
-    if (cnt) cnt.textContent = list.length + " product" + (list.length === 1 ? "" : "s");
-    if (!list.length) {
-      g.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><h3>No matches</h3><p>Try a different search term or category.</p></div>';
-      return;
-    }
-    // build cards with click-to-open (re-use shared card markup from home)
-    g.innerHTML = list.map(function (p) {
-      var base = cardFn ? cardFn(p) : fallbackCard(p);
-      // make the whole card clickable for details, keep add-button working
-      return base.replace('<article class="product-card reveal"', '<article class="product-card reveal" data-open="' + p.id + '" style="cursor:pointer"');
-    }).join("");
-    wireAdd(g);
-    wireOpen(g);
-    revealAgain();
-  }
-
-  function fallbackCard(p) {
-    return '<article class="product-card reveal"><div class="p-body"><h3>' + A.esc(p.name) + '</h3></div></article>';
-  }
-
-  function wireAdd(root) {
-    root.querySelectorAll("[data-add]").forEach(function (b) {
-      b.addEventListener("click", function (e) {
-        e.stopPropagation();
-        A.addToCart({ name: b.getAttribute("data-add"), category: b.getAttribute("data-cat") });
-        bumpFab();
-      });
-    });
-  }
-  function wireOpen(root) {
-    root.querySelectorAll("[data-open]").forEach(function (card) {
-      card.addEventListener("click", function (e) {
-        // ignore clicks that originated on a button/link
-        if (e.target.closest("button,a")) return;
-        var id = +card.getAttribute("data-open");
-        var prod = ALL.filter(function (x) { return x.id === id; })[0];
-        if (prod) openModal(prod);
-      });
-    });
-  }
-
-  // ----- product detail modal -----
-  function openModal(p) {
-    var m = A.el("pModal"), title = A.el("pmTitle"), body = A.el("pmBody"), foot = A.el("pmFoot");
-    if (!m) return;
-    title.textContent = p.name;
-    var imgs = [];
-    if (p.image_url) imgs.push(p.image_url);
-    if (p.images && p.images.length) p.images.forEach(function (i) { if (imgs.indexOf(i) === -1) imgs.push(i); });
-    var mainImg = imgs.length ? A.imgUrl(imgs[0]) : A.catImg(p.category);
-    var gallery = '<div class="pm-gallery"><div class="pm-main" id="pmMain">' +
-        '<img src="' + A.esc(mainImg) + '" alt="' + A.esc(p.name) + '">' +
-      '</div>' + (imgs.length > 1 ? '<div class="pm-thumbs">' + imgs.map(function (i, idx) {
-        return '<div class="pm-thumb ' + (idx === 0 ? "is-active" : "") + '" data-src="' + A.esc(A.imgUrl(i)) + '"><img src="' + A.esc(A.imgUrl(i)) + '" alt=""></div>';
-      }).join("") + '</div>' : '') + '</div>';
-    body.innerHTML = gallery +
-      '<div class="dl" style="grid-template-columns:120px 1fr">' +
-        '<dt>Category</dt><dd>' + A.esc(p.category) + '</dd>' +
-        (p.sub_category ? '<dt>Type</dt><dd>' + A.esc(p.sub_category) + '</dd>' : '') +
-        (p.brand ? '<dt>Brand</dt><dd>' + A.esc(p.brand) + '</dd>' : '') +
-      '</div>' +
-      (p.description ? '<p style="margin-top:16px;color:var(--slate-600);line-height:1.6">' + A.esc(p.description) + '</p>' : '');
-    // wire thumb clicks
-    body.querySelectorAll(".pm-thumb").forEach(function (t) {
-      t.addEventListener("click", function () {
-        var main = A.el("pmMain");
-        body.querySelectorAll(".pm-thumb").forEach(function (x) { x.classList.remove("is-active"); });
-        t.classList.add("is-active");
-        if (main) main.innerHTML = '<img src="' + t.getAttribute("data-src") + '" alt="">';
-      });
-    });
-    var added = A.inCart(p.name);
-    foot.innerHTML = '<button class="btn btn--outline" data-pm-close>Close</button>' +
-      '<button class="btn ' + (added ? "btn--blue" : "btn--amber") + '" id="pmAdd">' + (added ? "Added to quote" : "Add to quote") + '</button>';
-    var addBtn = A.el("pmAdd");
-    if (addBtn) addBtn.addEventListener("click", function () {
-      A.addToCart({ name: p.name, category: p.category });
-      addBtn.className = "btn btn--blue"; addBtn.textContent = "Added to quote";
-      bumpFab();
-    });
-    m.classList.add("open"); m.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-  }
-  function closeModal() {
-    var m = A.el("pModal");
-    if (m) { m.classList.remove("open"); m.setAttribute("aria-hidden", "true"); }
-    document.body.style.overflow = "";
-  }
-  document.addEventListener("click", function (e) {
-    if (e.target.closest("[data-pm-close]")) closeModal();
-    var m = A.el("pModal");
-    if (m && m.classList.contains("open") && e.target === m) closeModal();
+  A.el("cats").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-slug]"); if (!b) return;
+    cat = b.getAttribute("data-slug"); save(); render();
+    var on = A.el("cats").querySelector("[aria-pressed=true]");
+    on.focus({ preventScroll: true });
+    if (grid.getBoundingClientRect().top < 0) A.el("heading").scrollIntoView();
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+  input.addEventListener("input", function () { query = input.value.trim(); save(); render(); });
+  grid.addEventListener("click", function (e) {
+    if (e.target.closest("[data-clear]")) { cat = query = input.value = ""; save(); render(); return; }
+    var a = e.target.closest("[data-open]");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); open(a.getAttribute("data-open"));
+  });
 
-  // ----- floating quote fab -----
-  function bumpFab() {
-    var fab = A.el("quoteFab");
-    if (fab) fab.classList.toggle("show", A.cartCount() > 0);
-    document.querySelectorAll("[data-cart-count]").forEach(function (n) { n.textContent = A.cartCount(); });
+  function open(id) {
+    var p = products.filter(function (p) { return String(p.id) === String(id); })[0];
+    if (!p) return;
+    var ph = A.photos(p), art = A.artFor(p.category, p.sub_category), on = A.inCart(p.name);
+    var row = function (k, v) { return v ? "<dt>" + k + "</dt><dd>" + A.esc(v) + "</dd>" : ""; };
+    dialog.innerHTML = '<div class="detail"><div class="shot"><img src="' + A.esc(ph[0] || art) + '" data-art="' + art + '" alt="">' +
+      (ph.length > 1 ? '<div class="thumbs">' + ph.map(function (u, i) {
+        return '<button type="button" data-src="' + A.esc(u) + '" aria-label="Photo ' + (i + 1) + '" aria-pressed="' + !i + '"><img src="' + A.esc(u) + '" alt=""></button>';
+      }).join("") + "</div>" : "") +
+      '</div><div class="info"><h2 id="dTitle">' + A.esc(p.name) + "</h2><p>" + A.esc(p.description) + "</p><dl>" +
+      row("Category", p.category) + row("Type", p.sub_category) + row("Brand", p.brand) + "</dl>" +
+      '<button type="button" class="add' + (on ? " on" : "") + '" data-add="' + A.esc(p.name) + '" data-cat="' + A.esc(p.category) + '" aria-pressed="' + on + '">' + (on ? "In your quote" : "Add to quote") + "</button>" +
+      '<a class="btn red" href="tel:+918910888750">Call about this item</a></div></div>' +
+      '<button type="button" class="x" aria-label="Close" data-close><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>';
+    dialog.showModal();
   }
+  dialog.addEventListener("click", function (e) {
+    if (e.target === dialog || e.target.closest("[data-close]")) { dialog.close(); return; }
+    var t = e.target.closest("[data-src]"); if (!t) return;
+    dialog.querySelector(".shot>img").src = t.getAttribute("data-src");
+    dialog.querySelectorAll("[data-src]").forEach(function (n) { n.setAttribute("aria-pressed", n === t); });
+  });
 
-  function revealAgain() {
-    if (!("IntersectionObserver" in window)) { document.querySelectorAll(".reveal").forEach(function (n) { n.classList.add("in"); }); return; }
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: .1 });
-    document.querySelectorAll(".reveal:not(.in)").forEach(function (n) { io.observe(n); });
-  }
-
-  var qEl = A.el("q");
-  if (qEl) {
-    var h; qEl.addEventListener("input", function () { state.q = qEl.value; clearTimeout(h); h = setTimeout(renderGrid, 120); });
-  }
-
-  Promise.all([loadCats(), loadProducts()]).then(function () { renderChips(); renderGrid(); bumpFab(); });
+  Promise.all([A.fetchCategories(), A.fetchProducts()]).then(function (r) {
+    cats = r[0]; products = r[1]; render();
+    if (url.get("item")) open(url.get("item"));
+  });
 })();

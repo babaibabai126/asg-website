@@ -27,8 +27,8 @@ Clean URLs (`/about` etc.) are handled by `vercel.json`.
 
 - Plain HTML, CSS and vanilla JS — no framework, no build step.
 - [Supabase JS v2](https://supabase.com/docs/reference/javascript) loaded from CDN.
-- Fonts: Inter + Space Grotesk (Google Fonts).
-- Brand colours: navy `#0B2536`, blue `#0077B6`, accent `#0090E0`, yellow CTA `#FFC72C`.
+- Fonts: Barlow + Barlow Condensed (Google Fonts).
+- Brand colours: logo blue `#009FE3`, ink `#07212E`, yellow `#FFC21A`, red `#D3290F`.
 
 ---
 
@@ -80,10 +80,8 @@ python3 -m http.server 8080
 
 Open `http://localhost:8080/admin.html` and sign in with the user you created.
 
-> Until `config.js` is filled in, the public site shows categories from the
-> built-in fallback and the product list shows a friendly "publish from the
-> admin panel" message; forms show a "configure Supabase" notice. Once wired
-> up, everything works live.
+> If the database cannot be reached, the site shows the built-in catalogue in
+> `js/catalogue.js` and the forms ask the visitor to call instead.
 
 ## 4) Deploy to Vercel
 
@@ -117,14 +115,18 @@ the current setup keeps deployment to a single click.)
 ```
 asg-website/
 ├── index.html  about.html  products.html  services.html  contact.html  quote.html  admin.html
-├── css/styles.css
+├── css/site.css              ← public pages
+├── css/styles.css            ← admin panel only
 ├── js/
 │   ├── config.js            ← Supabase keys + company details (EDIT THIS)
 │   ├── supabase-client.js   ← creates the Supabase client
 │   ├── site.js              ← header/footer/menu, cart, data helpers
-│   ├── home.js  about.js  services.js  products.js  forms.js
+│   ├── catalogue.js         ← offline copy of the seeded products
+│   ├── drift.js             ← calibration demo (home + servicing)
+│   ├── home.js  products.js  forms.js
 │   └── admin.js             ← admin SPA (auth, CRUD, quotes, messages)
 ├── assets/  logo.png  logo-white.png  favicon.svg
+├── assets/art/              ← drawings: hero scene + one per instrument type
 ├── supabase/schema.sql      ← run this in the Supabase SQL editor
 ├── vercel.json
 └── README.md
